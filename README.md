@@ -26,6 +26,8 @@ a lista como texto.
   pedir confirmação.
 - **Mostra a cor da loteria** no cabeçalho e avisa quando a loteria aberta não é suportada.
 
+Funciona **com ou sem login** no site.
+
 Loterias suportadas: **Mega-Sena, Mega da Virada, Quina, Lotofácil, Dupla Sena, Lotomania,
 Timemania e Dia de Sorte.**
 
@@ -64,9 +66,6 @@ lateral (Edge, Brave). O passo a passo completo está no [guia de uso](docs/guia
 
 - **+Milionária, Super Sete, Loteca e combos** não são suportados: os volantes deles são
   diferentes (trevos, colunas, jogos de futebol). O painel avisa e desliga a caixa de texto.
-- Foi testada **sem login**, quando o carrinho fica no navegador. Com login, o site guarda o
-  carrinho no servidor. A extensão usa as mesmas funções do site, mas esse caso ainda não foi
-  conferido.
 - **Dia de Sorte** (mês da sorte) e **Timemania** (time do coração) pedem uma escolha que o painel
   não faz. Escolha no site antes de incluir.
 - Teimosinha, Surpresinha e bolões ficam por conta do site.

@@ -153,8 +153,8 @@ Escolha o time do coração ou o mês da sorte no site antes. O painel não faz 
 A conferência é pelo concurso aberto no site. Apostas de outro concurso não contam.
 
 **Funciona com login?**
-Foi testada sem login. Com login a extensão usa as mesmas funções do site, mas esse caso ainda não
-foi conferido. Confira o carrinho antes de pagar.
+Sim, com e sem login. Sem login, o site guarda o carrinho no navegador; com login, na sua conta. O
+painel mostra no cabeçalho em qual dos dois casos você está.
 
 **A extensão parou de funcionar depois de uma mudança no site.**
 Ela depende da estrutura atual da página. Abra um

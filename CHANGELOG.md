@@ -4,7 +4,7 @@
 
 Primeira versão pública.
 
-- Painel lateral ao lado do Loterias Online da CAIXA.
+- Painel lateral ao lado do Loterias Online da CAIXA, com ou sem login no site.
 - Colar vários jogos de uma vez, com qualquer separador e com ou sem zero à esquerda.
 - Texto arrumado ao colar: dezenas em ordem, com dois dígitos. Na Lotomania, `100` vira `00`.
 - Prévia com dezena repetida, número fora do volante, quantidade errada, linha repetida e jogo já
