@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Loterias que a extensão sabe preencher, pela rota do site (o que vem depois de "#/").
 // As outras (+Milionária, Super Sete, Loteca...) têm volantes diferentes: trevos,
 // colunas, jogos de futebol. Nelas o painel só avisa que não dá.

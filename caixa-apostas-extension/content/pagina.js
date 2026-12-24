@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Roda no mundo da página (world: MAIN) do Loterias Online da CAIXA, onde enxerga o
 // AngularJS do site. Recebe comandos do bridge.js por window.postMessage e responde
 // pelo mesmo caminho.

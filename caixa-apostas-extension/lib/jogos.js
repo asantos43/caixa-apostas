@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Interpretação e validação dos jogos colados pelo usuário.
 // Módulo puro (sem APIs do Chrome), usado pelo painel e pelos testes em Node.
 

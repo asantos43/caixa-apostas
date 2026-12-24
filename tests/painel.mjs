@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Teste de ponta a ponta no site real (sem login): carrega a extensão num Chromium,
 // abre o volante da Mega-Sena, cola jogos no painel, coloca no carrinho, confere a
 // lista e remove tudo. Nada é pago: o carrinho sem login fica só no navegador de teste,
