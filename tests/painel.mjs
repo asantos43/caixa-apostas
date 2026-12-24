@@ -130,6 +130,24 @@ try {
   conferir(/não é suportada/.test(aviso), 'aviso de loteria não suportada');
   conferir(await painel.isDisabled('#texto'), 'caixa de texto desligada na +Milionária');
   conferir(/Quina · 1 jogo/.test(await painel.textContent('#outrosRascunhos')), 'atalho para o texto da Quina');
+  // Lixeira do rascunho da Quina: cancelar mantém, confirmar apaga.
+  const lixeiraQuina = '#outrosRascunhos .rascunho[data-loteria="quina"] button.lixeira';
+  await painel.click(lixeiraQuina);
+  await painel.waitForSelector('#confirmacao[open]');
+  const pergunta = await painel.textContent('#confirmacaoTexto');
+  console.log('confirmação:', pergunta);
+  conferir(/Limpar o jogo colado da Quina\?/.test(pergunta), 'lixeira pergunta antes de limpar');
+  if (process.env.CAPTURA) await painel.screenshot({ path: process.env.CAPTURA });
+  await painel.click('#confirmacao button[value="cancelar"]');
+  await painel.waitForSelector('#confirmacao:not([open])', { state: 'attached' });
+  conferir(/Quina · 1 jogo/.test(await painel.textContent('#outrosRascunhos')), 'cancelar mantém o texto da Quina');
+  await painel.click(lixeiraQuina);
+  await painel.click('#confirmacao button[value="ok"]');
+  await painel.waitForSelector('#confirmacao:not([open])', { state: 'attached' });
+  const apagou = await painel.waitForFunction(() => !/Quina/.test(document.getElementById('outrosRascunhos').textContent), null, { timeout: 5000 })
+    .then(() => true, () => false);
+  conferir(apagou, 'confirmar apaga o texto da Quina');
+  conferir(/Mega da Virada · 4 jogos/.test(await painel.textContent('#outrosRascunhos')), 'texto da Mega da Virada continua');
   await painel.click('#outrosRascunhos button:has-text("Mega da Virada")');
   await painel.waitForFunction(() => /Mega da Virada/.test(document.getElementById('loteriaAtual').textContent), null, { timeout: 30000 });
   await site.waitForSelector('ul.escolhe-numero a#n01', { timeout: 60000 });

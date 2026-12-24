@@ -41,7 +41,8 @@ conectar sozinho).
 
    **Cada loteria tem o seu texto.** Ao trocar de loteria no site, o painel mostra o texto dela,
    e o das outras fica guardado. Botões "Jogos colados em: Quina · 3 jogos" levam o site de
-   volta ao volante de uma loteria que tem jogos esperando.
+   volta ao volante de uma loteria que tem jogos esperando; a lixeira ao lado apaga esse texto,
+   depois de uma confirmação (o carrinho do site não muda).
 3. **Colocar N no carrinho** inclui os jogos válidos um a um. A barra mostra o andamento e
    **Parar** interrompe depois do jogo atual.
 4. Para tirar jogos, cole-os e use **Tirar estes do carrinho**, ou marque-os na lista do

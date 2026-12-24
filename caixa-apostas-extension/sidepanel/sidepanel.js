@@ -191,15 +191,68 @@ function mostrarLoteria() {
   el.outrosRascunhos.hidden = !outras.length;
   el.outrosRascunhos.replaceChildren(...(outras.length ? [document.createTextNode('Jogos colados em:')] : []),
     ...outras.map((rota) => {
-      const b = document.createElement('button');
+      const nome = LOTERIAS[rota].nome;
       const n = quantosJogos(rascunhos[rota]);
-      b.dataset.loteria = rota.split('/')[0];
-      b.textContent = `${LOTERIAS[rota].nome} · ${n} jogo${n > 1 ? 's' : ''}`;
-      b.title = `Abrir o volante da ${LOTERIAS[rota].nome} no site`;
-      b.disabled = ocupado;
-      b.addEventListener('click', () => abrirLoteria(rota));
-      return b;
+      const qtd = `${n} jogo${n > 1 ? 's' : ''}`;
+      const grupo = document.createElement('span');
+      grupo.className = 'rascunho';
+      grupo.dataset.loteria = rota.split('/')[0];
+
+      const abrir = document.createElement('button');
+      abrir.className = 'abrir';
+      abrir.textContent = `${nome} · ${qtd}`;
+      abrir.title = `Abrir o volante da ${nome} no site`;
+      abrir.disabled = ocupado;
+      abrir.addEventListener('click', () => abrirLoteria(rota));
+
+      const lixeira = document.createElement('button');
+      lixeira.className = 'lixeira';
+      lixeira.title = `Limpar os jogos colados da ${nome}`;
+      lixeira.setAttribute('aria-label', lixeira.title);
+      lixeira.disabled = ocupado;
+      lixeira.append(iconeLixeira());
+      lixeira.addEventListener('click', async () => {
+        const ok = await confirmar(`Limpar ${n === 1 ? 'o jogo colado' : `os ${n} jogos colados`} da ${nome}?`,
+          'Só o texto colado no painel é apagado. O carrinho do site não muda.');
+        if (!ok) return;
+        delete rascunhos[rota];
+        salvarRascunhos();
+        mostrarLoteria();
+      });
+
+      grupo.append(abrir, lixeira);
+      return grupo;
     }));
+}
+
+function iconeLixeira() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const d of ['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6', 'M10 11v6', 'M14 11v6']) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', d);
+    svg.append(p);
+  }
+  return svg;
+}
+
+// Janela de confirmação do próprio painel. Resolve true só se o usuário confirmar.
+function confirmar(pergunta, detalhe) {
+  const dlg = document.getElementById('confirmacao');
+  document.getElementById('confirmacaoTexto').textContent = pergunta;
+  document.getElementById('confirmacaoDetalhe').textContent = detalhe || '';
+  dlg.returnValue = '';
+  return new Promise((resolver) => {
+    dlg.addEventListener('close', () => resolver(dlg.returnValue === 'ok'), { once: true });
+    dlg.showModal();
+  });
 }
 
 async function abrirLoteria(rota) {

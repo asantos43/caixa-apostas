@@ -55,6 +55,17 @@
     <p class="nota">A extensão só monta e limpa o carrinho. O pagamento é sempre feito por você, no site.</p>
   </section>
 
+  <dialog id="confirmacao" class="confirmacao" aria-labelledby="confirmacaoTexto">
+    <form method="dialog">
+      <p id="confirmacaoTexto" class="confirmacao-texto"></p>
+      <p id="confirmacaoDetalhe" class="dica"></p>
+      <div class="botoes">
+        <button value="cancelar" class="secundario" autofocus>Cancelar</button>
+        <button value="ok" id="confirmacaoOk" class="perigo">Limpar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script type="module" src="sidepanel.js"></script>
 </body>
 </html>
