@@ -32,3 +32,18 @@ export function situacaoDaRota(rota) {
   if (OUTRAS_TELAS.has(rota.split('/')[0])) return { tipo: 'outra', rota };
   return { tipo: 'nao-suportada', rota };
 }
+
+const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * A aposta do carrinho é da loteria desta rota? A classe vem do site ("mega-sena"),
+ * mas a Mega-Sena e a Mega da Virada têm a mesma; o nome da aposta as separa.
+ * @param {{classe?: string, jogo?: string}} aposta  como o comando "estado" devolve.
+ */
+export function apostaEhDaRota(aposta, rota) {
+  const [base, sub] = rota.split('/');
+  if (aposta.classe && aposta.classe !== base) return false;
+  if (!aposta.classe && semAcento(aposta.jogo).replace(/[^a-z]/g, '') !== semAcento(LOTERIAS[rota]?.nome).replace(/[^a-z]/g, '')) return false;
+  const especial = /virada|especial|independencia|sao joao|pascoa/.test(semAcento(aposta.jogo));
+  return (sub === 'especial') === especial;
+}

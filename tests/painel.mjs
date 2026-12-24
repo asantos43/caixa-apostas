@@ -167,10 +167,26 @@ try {
   await painel.waitForFunction(() => /removida/.test(document.getElementById('progressoTexto').textContent), null, { timeout: 60000 });
   conferir((await painel.textContent('#progressoTexto')).startsWith('1 removida'), 'removido 1 pelo texto colado');
 
-  await painel.check('#selecionarTodos');
-  await painel.click('#removerSelecionados');
+  // Lixeira com jogo no carrinho: o texto da Virada volta a ter os 4 jogos (1 ainda no
+  // carrinho); na Quina, a lixeira da Virada apaga o texto e tira esse jogo do carrinho.
+  await painel.fill('#texto', textoVirada);
+  await painel.waitForTimeout(300);
+  await site.goto('https://www.loteriasonline.caixa.gov.br/silce-web/#/quina');
+  await site.waitForSelector('ul.escolhe-numero a#n01', { timeout: 60000 });
+  await painel.waitForFunction(() => /Quina/.test(document.getElementById('loteriaAtual').textContent), null, { timeout: 30000 });
+  await painel.waitForFunction(() => document.querySelectorAll('#carrinho li:not(.vazio)').length === 1, null, { timeout: 20000 });
+  await painel.click('#outrosRascunhos .rascunho[data-loteria="mega-sena"] button.lixeira');
+  await painel.waitForSelector('#confirmacao[open]');
+  const detalhe = await painel.textContent('#confirmacaoDetalhe');
+  console.log('confirmação:', await painel.textContent('#confirmacaoTexto'), '/', detalhe, '/', await painel.textContent('#confirmacaoOk'));
+  conferir(/1 está no carrinho e sai de lá também/.test(detalhe), 'lixeira avisa que tira 1 do carrinho');
+  conferir((await painel.textContent('#confirmacaoOk')) === 'Limpar e tirar 1 do carrinho', 'botão diz que tira do carrinho');
+  if (process.env.CAPTURA2) await painel.screenshot({ path: process.env.CAPTURA2 });
+  await painel.click('#confirmacao button[value="ok"]');
   await painel.waitForFunction(() => /removida/.test(document.getElementById('progressoTexto').textContent)
     && document.querySelectorAll('#carrinho li.vazio').length === 1, null, { timeout: 60000 });
+  conferir((await painel.textContent('#progressoTexto')).startsWith('1 removida'), 'lixeira tirou 1 do carrinho');
+  conferir(!/Mega da Virada/.test(await painel.textContent('#outrosRascunhos')), 'lixeira apagou o texto da Virada');
   conferir((await site.textContent('#carrinho')).trim() === '0', 'carrinho do site vazio no fim');
 
   conferir(!errosPainel.length, 'painel sem erros' + (errosPainel.length ? ': ' + errosPainel.join(' | ') : ''));

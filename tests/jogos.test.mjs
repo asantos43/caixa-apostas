@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo, formatarTexto } from '../caixa-apostas-extension/lib/jogos.js';
-import { rotaDaUrl, situacaoDaRota } from '../caixa-apostas-extension/lib/loterias.js';
+import { rotaDaUrl, situacaoDaRota, apostaEhDaRota } from '../caixa-apostas-extension/lib/loterias.js';
 
 const faixa = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const MEGA = { min: 6, max: 20, dezenas: faixa(1, 60) };
@@ -101,4 +101,18 @@ test('rota e situação da tela do site', () => {
   assert.ok(situacaoDaRota('timemania').nota);
   for (const r of ['mais-milionaria', 'super-sete', 'loteca', 'combos']) assert.equal(situacaoDaRota(r).tipo, 'nao-suportada', r);
   for (const r of ['', 'home', 'carrinho', 'faq']) assert.equal(situacaoDaRota(r).tipo, 'outra', r);
+});
+
+test('apostaEhDaRota separa Mega-Sena e Mega da Virada e confere a classe', () => {
+  const virada = { classe: 'mega-sena', jogo: 'Mega da Virada' };
+  const mega = { classe: 'mega-sena', jogo: 'Mega-Sena' };
+  const quina = { classe: 'quina', jogo: 'Quina' };
+  assert.ok(apostaEhDaRota(virada, 'mega-sena/especial'));
+  assert.ok(!apostaEhDaRota(virada, 'mega-sena'));
+  assert.ok(apostaEhDaRota(mega, 'mega-sena'));
+  assert.ok(!apostaEhDaRota(mega, 'mega-sena/especial'));
+  assert.ok(apostaEhDaRota(quina, 'quina'));
+  assert.ok(!apostaEhDaRota(quina, 'lotofacil'));
+  assert.ok(apostaEhDaRota({ jogo: 'Dupla-Sena' }, 'dupla-sena'), 'sem classe, pelo nome');
+  assert.ok(!apostaEhDaRota({ jogo: 'Lotofácil' }, 'dupla-sena'));
 });

@@ -1,5 +1,5 @@
 import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo, formatarDezena, formatarTexto } from '../lib/jogos.js';
-import { LOTERIAS, rotaDaUrl, situacaoDaRota } from '../lib/loterias.js';
+import { LOTERIAS, rotaDaUrl, situacaoDaRota, apostaEhDaRota } from '../lib/loterias.js';
 
 const SITE = 'https://www.loteriasonline.caixa.gov.br/silce-web/';
 const PADRAO_SITE = 'https://www.loteriasonline.caixa.gov.br/silce-web/*';
@@ -211,18 +211,55 @@ function mostrarLoteria() {
       lixeira.setAttribute('aria-label', lixeira.title);
       lixeira.disabled = ocupado;
       lixeira.append(iconeLixeira());
-      lixeira.addEventListener('click', async () => {
-        const ok = await confirmar(`Limpar ${n === 1 ? 'o jogo colado' : `os ${n} jogos colados`} da ${nome}?`,
-          'Só o texto colado no painel é apagado. O carrinho do site não muda.');
-        if (!ok) return;
-        delete rascunhos[rota];
-        salvarRascunhos();
-        mostrarLoteria();
-      });
+      lixeira.addEventListener('click', () => limparRascunho(rota));
 
       grupo.append(abrir, lixeira);
       return grupo;
     }));
+}
+
+// Apostas do carrinho que batem com o texto guardado de uma loteria (uma por linha).
+function apostasDoRascunho(rota) {
+  if (!estado) return [];
+  const disponiveis = estado.apostas.filter((a) => apostaEhDaRota(a, rota));
+  const escolhidas = [];
+  const lotomania = rota.startsWith('lotomania');
+  for (const j of interpretarJogos(rascunhos[rota], null)) {
+    // Na Lotomania o texto pode ter "100" digitado à mão; no carrinho ele já é 00.
+    const chave = lotomania ? chaveJogo(j.numeros.map((n) => (n === 100 ? 0 : n))) : j.chave;
+    const i = disponiveis.findIndex((a) => chaveJogo(a.numeros) === chave);
+    if (i >= 0) escolhidas.push(disponiveis.splice(i, 1)[0]);
+  }
+  return escolhidas;
+}
+
+// Lixeira de um atalho: apaga o texto da loteria e tira do carrinho os jogos dele.
+async function limparRascunho(rota) {
+  if (ocupado) return;
+  const nome = LOTERIAS[rota].nome;
+  const n = quantosJogos(rascunhos[rota]);
+  const noCarrinho = apostasDoRascunho(rota);
+  const k = noCarrinho.length;
+  const podeRemover = !!(estado && estado.origemDaLista === 'site');
+
+  let detalhe;
+  if (!k) detalhe = `${n === 1 ? 'Ele não está' : 'Nenhum deles está'} no carrinho. Só o texto colado é apagado.`;
+  else if (podeRemover) detalhe = `${k === n ? (n === 1 ? 'Ele está' : 'Todos estão') : `${k} ${k === 1 ? 'está' : 'estão'}`} no carrinho e ${k === 1 ? 'sai' : 'saem'} de lá também.`;
+  else detalhe = `${k} ${k === 1 ? 'está' : 'estão'} no carrinho, mas nesta tela do site não dá para remover. Abra o volante de uma loteria ou o carrinho no site. Só o texto será apagado.`;
+
+  const remover = k && podeRemover;
+  const ok = await confirmar(`Limpar ${n === 1 ? 'o jogo colado' : `os ${n} jogos colados`} da ${nome}?`,
+    detalhe, remover ? `Limpar e tirar ${k} do carrinho` : 'Limpar');
+  if (!ok) return;
+
+  if (remover) {
+    const r = await removerApostas(noCarrinho);
+    // Se algo falhou, o texto fica, para dar para tentar de novo.
+    if (r.falhas || r.ok < k) return;
+  }
+  delete rascunhos[rota];
+  salvarRascunhos();
+  mostrarLoteria();
 }
 
 function iconeLixeira() {
@@ -244,8 +281,9 @@ function iconeLixeira() {
 }
 
 // Janela de confirmação do próprio painel. Resolve true só se o usuário confirmar.
-function confirmar(pergunta, detalhe) {
+function confirmar(pergunta, detalhe, rotuloOk = 'Limpar') {
   const dlg = document.getElementById('confirmacao');
+  document.getElementById('confirmacaoOk').textContent = rotuloOk;
   document.getElementById('confirmacaoTexto').textContent = pergunta;
   document.getElementById('confirmacaoDetalhe').textContent = detalhe || '';
   dlg.returnValue = '';
@@ -454,7 +492,7 @@ async function incluirJogos() {
 }
 
 async function removerApostas(apostas) {
-  if (!apostas.length) return;
+  if (!apostas.length) return { ok: 0, falhas: 0 };
   iniciarOperacao(apostas.length, `Removendo 0 de ${apostas.length}…`);
   let ok = 0;
   let falhas = 0;
@@ -477,6 +515,7 @@ async function removerApostas(apostas) {
   }
   const parou = pararPedido ? ' Interrompido por você.' : '';
   await encerrarOperacao(`${ok} removida(s)` + (falhas ? `, ${falhas} com falha` : '') + '.' + parou);
+  return { ok, falhas };
 }
 
 // ------------------------------------------------------------------ eventos
