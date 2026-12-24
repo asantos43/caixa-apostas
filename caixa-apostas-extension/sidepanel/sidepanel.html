@@ -18,8 +18,13 @@
     <p class="dica">Um jogo por linha. As dezenas podem vir separadas por espaço, vírgula, ponto ou traço. Cada loteria tem o seu texto.</p>
     <div id="outrosRascunhos" class="rascunhos" hidden></div>
     <textarea id="texto" rows="7" spellcheck="false" placeholder="07 19 34 41 52 58&#10;03, 26, 38, 45, 49, 60"></textarea>
-    <ul id="previa" class="previa"></ul>
-    <p id="resumo" class="resumo"></p>
+    <div id="previaCaixa" class="previa-caixa" hidden>
+      <div class="previa-topo">
+        <span id="resumo" class="resumo"></span>
+        <label id="filtroProblemas" class="opcao" hidden><input type="checkbox" id="soProblemas"> <span id="rotuloProblemas">Só com problema</span></label>
+      </div>
+      <ul id="previa" class="previa rolagem"></ul>
+    </div>
     <label class="opcao"><input type="checkbox" id="incluirRepetidos"> Incluir também jogos repetidos ou já no carrinho</label>
     <div class="botoes">
       <button id="incluir" class="primario" disabled>Colocar no carrinho</button>
@@ -45,7 +50,7 @@
       <button id="removerSelecionados" disabled>Remover selecionados</button>
       <button id="copiar" class="secundario" disabled>Copiar jogos</button>
     </div>
-    <ul id="carrinho" class="carrinho"></ul>
+    <ul id="carrinho" class="carrinho rolagem"></ul>
     <p id="total" class="total"></p>
     <p class="nota">A extensão só monta e limpa o carrinho. O pagamento é sempre feito por você, no site.</p>
   </section>

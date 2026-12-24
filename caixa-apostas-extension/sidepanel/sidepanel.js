@@ -9,7 +9,8 @@ const $ = (id) => document.getElementById(id);
 const el = {
   status: $('status'), abrirSite: $('abrirSite'),
   loteriaAtual: $('loteriaAtual'), avisoLoteria: $('avisoLoteria'), outrosRascunhos: $('outrosRascunhos'),
-  texto: $('texto'), previa: $('previa'), resumo: $('resumo'), incluirRepetidos: $('incluirRepetidos'),
+  texto: $('texto'), previaCaixa: $('previaCaixa'), previa: $('previa'),
+  filtroProblemas: $('filtroProblemas'), soProblemas: $('soProblemas'), rotuloProblemas: $('rotuloProblemas'), resumo: $('resumo'), incluirRepetidos: $('incluirRepetidos'),
   incluir: $('incluir'), removerColados: $('removerColados'), limparTexto: $('limparTexto'),
   progresso: $('progresso'), barra: $('barra'), progressoTexto: $('progressoTexto'), parar: $('parar'),
   registro: $('registro'),
@@ -219,7 +220,15 @@ function atualizarPrevia() {
   const noCarrinho = apostasDoJogoAtual().map((a) => chaveJogo(a.numeros));
   jogos = interpretarJogos(el.texto.value, regras, noCarrinho);
 
-  el.previa.replaceChildren(...jogos.map((j) => {
+  // Com muitos jogos, o filtro deixa à vista só os que têm erro ou aviso.
+  const comProblema = jogos.filter((j) => j.erros.length || j.avisos.length);
+  el.filtroProblemas.hidden = !comProblema.length || comProblema.length === jogos.length;
+  if (el.filtroProblemas.hidden) el.soProblemas.checked = false;
+  el.rotuloProblemas.textContent = `Só com problema (${comProblema.length})`;
+  const visiveis = el.soProblemas.checked ? comProblema : jogos;
+
+  el.previaCaixa.hidden = !jogos.length;
+  el.previa.replaceChildren(...visiveis.map((j) => {
     const li = document.createElement('li');
     if (j.erros.length) li.className = 'invalido';
     const num = document.createElement('span');
@@ -269,7 +278,7 @@ function desenharCarrinho() {
   for (const c of [...selecionadas]) if (!chaves.has(c)) selecionadas.delete(c);
 
   el.qtdCarrinho.textContent = estado && estado.quantidadeNoCarrinho !== null ? estado.quantidadeNoCarrinho : apostas.length;
-  el.origemLista.hidden = !(estado && estado.origemDaLista === 'armazenamento');
+  el.origemLista.hidden = !(estado && estado.origemDaLista === 'armazenamento' && apostas.length);
   el.origemLista.textContent = 'Lista lida da memória do navegador. Para remover, abra o volante ou a tela do carrinho no site.';
 
   if (!apostas.length) {
@@ -431,6 +440,10 @@ el.texto.addEventListener('input', (ev) => {
   mostrarLoteria();
 });
 el.incluirRepetidos.addEventListener('change', atualizarPrevia);
+el.soProblemas.addEventListener('change', () => {
+  atualizarPrevia();
+  el.previa.scrollTop = 0;
+});
 el.limparTexto.addEventListener('click', () => {
   el.texto.value = '';
   guardarTexto();
