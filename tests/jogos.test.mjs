@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo } from '../caixa-apostas-extension/lib/jogos.js';
+import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo, formatarTexto } from '../caixa-apostas-extension/lib/jogos.js';
+import { rotaDaUrl, situacaoDaRota } from '../caixa-apostas-extension/lib/loterias.js';
 
 const faixa = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const MEGA = { min: 6, max: 20, dezenas: faixa(1, 60) };
@@ -73,4 +74,31 @@ test('vírgulas, com ou sem zero à esquerda e com ou sem espaço', () => {
   assert.deepEqual(j[3].numeros, [5, 9, 14, 29, 39, 50]);
   assert.ok(j.every((x) => !x.erros.length));
   assert.match(j[1].avisos.join(), /igual à linha 1/);
+});
+
+test('formatarTexto: ordena, põe dois dígitos, um espaço e tira linhas sem números', () => {
+  const colado = '58, 7,19 ,34;41-52\r\n\nobs: segunda\n 3 26 38 45 49 60 11 \n';
+  assert.equal(formatarTexto(colado, MEGA), '07 19 34 41 52 58\n03 11 26 38 45 49 60');
+});
+
+test('formatarTexto mantém repetidas e fora do volante, para a prévia apontar', () => {
+  assert.equal(formatarTexto('5 5 61 1', MEGA), '01 05 05 61');
+});
+
+test('formatarTexto na Lotomania troca 100 por 00 (e não fora dela)', () => {
+  assert.equal(formatarTexto('100, 99, 1', LOTOMANIA), '00 01 99');
+  assert.equal(formatarTexto('100 1', MEGA), '01 100');
+  assert.equal(formatarTexto('100 1', null), '01 100');
+});
+
+test('rota e situação da tela do site', () => {
+  const site = 'https://www.loteriasonline.caixa.gov.br/silce-web/#/';
+  assert.equal(rotaDaUrl(site + 'mega-sena/especial'), 'mega-sena/especial');
+  assert.equal(rotaDaUrl(site + 'quina?x=1'), 'quina');
+  assert.equal(rotaDaUrl('https://www.loteriasonline.caixa.gov.br/silce-web/'), '');
+  assert.equal(situacaoDaRota('mega-sena/especial').nome, 'Mega da Virada');
+  assert.equal(situacaoDaRota('lotomania').tipo, 'suportada');
+  assert.ok(situacaoDaRota('timemania').nota);
+  for (const r of ['mais-milionaria', 'super-sete', 'loteca', 'combos']) assert.equal(situacaoDaRota(r).tipo, 'nao-suportada', r);
+  for (const r of ['', 'home', 'carrinho', 'faq']) assert.equal(situacaoDaRota(r).tipo, 'outra', r);
 });

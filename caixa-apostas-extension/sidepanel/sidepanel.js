@@ -1,4 +1,5 @@
-import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo, formatarDezena } from '../lib/jogos.js';
+import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo, formatarDezena, formatarTexto } from '../lib/jogos.js';
+import { LOTERIAS, rotaDaUrl, situacaoDaRota } from '../lib/loterias.js';
 
 const SITE = 'https://www.loteriasonline.caixa.gov.br/silce-web/';
 const PADRAO_SITE = 'https://www.loteriasonline.caixa.gov.br/silce-web/*';
@@ -7,6 +8,7 @@ const INTERVALO_LEITURA_MS = 4000;
 const $ = (id) => document.getElementById(id);
 const el = {
   status: $('status'), abrirSite: $('abrirSite'),
+  loteriaAtual: $('loteriaAtual'), avisoLoteria: $('avisoLoteria'), outrosRascunhos: $('outrosRascunhos'),
   texto: $('texto'), previa: $('previa'), resumo: $('resumo'), incluirRepetidos: $('incluirRepetidos'),
   incluir: $('incluir'), removerColados: $('removerColados'), limparTexto: $('limparTexto'),
   progresso: $('progresso'), barra: $('barra'), progressoTexto: $('progressoTexto'), parar: $('parar'),
@@ -18,6 +20,10 @@ const el = {
 
 let abaId = null;
 let estado = null;        // última resposta do comando "estado" da página
+let situacao = null;      // tela aberta no site: loteria suportada, não suportada ou outra
+let rascunhos = {};       // texto colado de cada loteria, pela rota: { 'quina': '...', ... }
+let rotaDoTexto = null;   // loteria cujo rascunho está na caixa de texto
+let rascunhoAntigo = '';  // texto da versão com uma caixa só, vai para a primeira loteria aberta
 let jogos = [];           // prévia do texto colado
 let ocupado = false;      // incluindo ou removendo
 let pararPedido = false;
@@ -73,8 +79,19 @@ async function lerEstado() {
     el.abrirSite.hidden = true;
     mostrarStatus(descreverEstado(r), false);
   }
+  situacao = estado ? situacaoDaRota(rotaDaUrl(estado.url)) : null;
+  trocarRascunho();
+  mostrarLoteria();
+  pintarCabecalho(estado && estado.volante ? estado.volante.classe : null);
   desenharCarrinho();
   atualizarPrevia();
+}
+
+// O cabeçalho assume a cor da loteria aberta no site (ver header[data-loteria] no CSS).
+function pintarCabecalho(classe) {
+  const cabecalho = document.querySelector('header');
+  if (classe) cabecalho.dataset.loteria = classe;
+  else delete cabecalho.dataset.loteria;
 }
 
 function descreverEstado(r) {
@@ -95,8 +112,12 @@ function mostrarStatus(texto, erro) {
   el.status.classList.toggle('erro', !!erro);
 }
 
+function suportada() {
+  return !!(situacao && situacao.tipo === 'suportada');
+}
+
 function regrasDoVolante() {
-  return estado && estado.volante
+  return suportada() && estado.volante
     ? { min: estado.volante.min, max: estado.volante.max, dezenas: estado.volante.dezenas }
     : null;
 }
@@ -105,7 +126,90 @@ function regrasDoVolante() {
 function apostasDoJogoAtual() {
   if (!estado) return [];
   const classe = estado.volante && estado.volante.classe;
-  return estado.apostas.filter((a) => !classe || !a.classe || a.classe === classe);
+  const concurso = estado.volante && estado.volante.concurso;
+  return estado.apostas.filter((a) => (!classe || !a.classe || a.classe === classe)
+    && (!concurso || !a.concurso || String(a.concurso) === String(concurso)));
+}
+
+// ------------------------------------------------------------------ loteria e rascunhos
+
+// Põe na caixa de texto o rascunho da loteria aberta no site. Fora de uma loteria
+// suportada, a caixa fica vazia e desligada (os rascunhos continuam guardados).
+function trocarRascunho() {
+  const rota = suportada() ? situacao.rota : null;
+  if (rota === rotaDoTexto) return;
+  rotaDoTexto = rota;
+  if (rota && rascunhoAntigo && !rascunhos[rota]) {
+    rascunhos[rota] = rascunhoAntigo;
+    salvarRascunhos();
+  }
+  if (rota && rascunhoAntigo) {
+    rascunhoAntigo = '';
+    chrome.storage.local.remove('rascunho');
+  }
+  el.texto.value = rota ? rascunhos[rota] || '' : '';
+  el.texto.disabled = !rota;
+  el.texto.placeholder = rota
+    ? '07 19 34 41 52 58\n03, 26, 38, 45, 49, 60'
+    : 'Abra no site o volante de uma loteria suportada para colar os jogos dela.';
+}
+
+function guardarTexto() {
+  if (!rotaDoTexto) return;
+  if (el.texto.value.trim()) rascunhos[rotaDoTexto] = el.texto.value;
+  else delete rascunhos[rotaDoTexto];
+  salvarRascunhos();
+}
+
+function salvarRascunhos() {
+  chrome.storage.local.set({ rascunhos });
+}
+
+const quantosJogos = (texto) => String(texto || '').split(/\r?\n/).filter((l) => /\d/.test(l)).length;
+const nomesSuportados = () => [...new Set(Object.values(LOTERIAS).map((l) => l.nome))]
+  .join(', ').replace(/, ([^,]*)$/, ' e $1');
+
+function mostrarLoteria() {
+  el.loteriaAtual.textContent = suportada() ? `· ${situacao.nome}` : '';
+
+  let aviso = null;
+  let grave = false;
+  if (situacao && situacao.tipo === 'nao-suportada') {
+    const nome = (estado && estado.jogo) || 'Esta loteria';
+    aviso = `${nome} não é suportada pela extensão. Ela preenche só ${nomesSuportados()}. Faça esta aposta direto no site.`;
+    grave = true;
+  } else if (suportada() && situacao.nota) {
+    aviso = situacao.nota;
+  }
+  el.avisoLoteria.hidden = !aviso;
+  el.avisoLoteria.textContent = aviso || '';
+  el.avisoLoteria.classList.toggle('grave', grave);
+
+  // Atalhos para as outras loterias que têm jogos colados esperando.
+  const outras = Object.keys(rascunhos).filter((r) => r !== rotaDoTexto && LOTERIAS[r] && quantosJogos(rascunhos[r]));
+  el.outrosRascunhos.hidden = !outras.length;
+  el.outrosRascunhos.replaceChildren(...(outras.length ? [document.createTextNode('Jogos colados em:')] : []),
+    ...outras.map((rota) => {
+      const b = document.createElement('button');
+      const n = quantosJogos(rascunhos[rota]);
+      b.dataset.loteria = rota.split('/')[0];
+      b.textContent = `${LOTERIAS[rota].nome} · ${n} jogo${n > 1 ? 's' : ''}`;
+      b.title = `Abrir o volante da ${LOTERIAS[rota].nome} no site`;
+      b.disabled = ocupado;
+      b.addEventListener('click', () => abrirLoteria(rota));
+      return b;
+    }));
+}
+
+async function abrirLoteria(rota) {
+  if (abaId === null) abaId = await encontrarAba();
+  if (abaId === null) {
+    const aba = await chrome.tabs.create({ url: `${SITE}#/${rota}` });
+    abaId = aba.id;
+  } else {
+    await chrome.tabs.update(abaId, { url: `${SITE}#/${rota}`, active: true });
+  }
+  setTimeout(() => { if (!ocupado) lerEstado(); }, 1500);
 }
 
 // ------------------------------------------------------------------ prévia
@@ -237,6 +341,7 @@ function iniciarOperacao(total, titulo) {
   el.parar.disabled = false;
   progresso(0, total, titulo);
   atualizarPrevia();
+  mostrarLoteria();
   desenharCarrinho();
 }
 
@@ -314,15 +419,23 @@ async function removerApostas(apostas) {
 
 // ------------------------------------------------------------------ eventos
 
-el.texto.addEventListener('input', () => {
+el.texto.addEventListener('input', (ev) => {
+  // Ao colar (ou soltar texto), o conteúdo é arrumado: um jogo por linha,
+  // dezenas em ordem com dois dígitos.
+  if (ev.inputType === 'insertFromPaste' || ev.inputType === 'insertFromDrop') {
+    el.texto.value = formatarTexto(el.texto.value, regrasDoVolante());
+    el.texto.selectionStart = el.texto.selectionEnd = el.texto.value.length;
+  }
+  guardarTexto();
   atualizarPrevia();
-  chrome.storage.local.set({ rascunho: el.texto.value });
+  mostrarLoteria();
 });
 el.incluirRepetidos.addEventListener('change', atualizarPrevia);
 el.limparTexto.addEventListener('click', () => {
   el.texto.value = '';
-  chrome.storage.local.set({ rascunho: '' });
+  guardarTexto();
   atualizarPrevia();
+  mostrarLoteria();
   el.texto.focus();
 });
 el.incluir.addEventListener('click', incluirJogos);
@@ -361,7 +474,9 @@ chrome.tabs.onUpdated.addListener((id, info) => {
 });
 setInterval(() => { if (!ocupado && document.visibilityState === 'visible') lerEstado(); }, INTERVALO_LEITURA_MS);
 
-chrome.storage.local.get('rascunho').then(({ rascunho }) => {
-  if (rascunho && !el.texto.value) el.texto.value = rascunho;
+chrome.storage.local.get(['rascunhos', 'rascunho']).then((salvo) => {
+  rascunhos = salvo.rascunhos && typeof salvo.rascunhos === 'object' ? salvo.rascunhos : {};
+  if (salvo.rascunho) rascunhoAntigo = salvo.rascunho;
+  trocarRascunho();
   lerEstado();
 });

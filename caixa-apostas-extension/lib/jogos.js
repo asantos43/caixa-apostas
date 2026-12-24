@@ -76,6 +76,31 @@ export function interpretarJogos(texto, regras, chavesNoCarrinho = []) {
 }
 
 /**
+ * Deixa o texto colado apresentável: um jogo por linha, dezenas em ordem crescente,
+ * com dois dígitos e separadas por um espaço. Linhas sem números saem. Nada é
+ * descartado além disso: dezenas repetidas ou fora do volante continuam lá, para a
+ * prévia apontar o erro.
+ *
+ * @param {string} texto
+ * @param {Regras|null} regras  com regras da Lotomania, "100" vira "00".
+ */
+export function formatarTexto(texto, regras) {
+  const validas = regras ? new Set(regras.dezenas) : null;
+  const cemViraZero = !!(validas && validas.has(0) && !validas.has(100));
+  return String(texto ?? '')
+    .split(/\r?\n/)
+    .map((linha) => linha.match(/\d+/g))
+    .filter(Boolean)
+    .map((pedacos) => pedacos
+      .map((p) => parseInt(p, 10))
+      .map((n) => (cemViraZero && n === 100 ? 0 : n))
+      .sort((a, b) => a - b)
+      .map(formatarDezena)
+      .join(' '))
+    .join('\n');
+}
+
+/**
  * Jogos que devem ir para o carrinho: os válidos, sem repetições dentro do texto e,
  * a menos que se peça, sem os que já estão no carrinho.
  */

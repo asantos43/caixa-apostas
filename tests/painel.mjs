@@ -21,6 +21,7 @@ const contexto = await chromium.launchPersistentContext(perfil, {
   headless: !visivel,
   locale: 'pt-BR',
   viewport: { width: 1280, height: 900 },
+  permissions: ['clipboard-read', 'clipboard-write'],
   args: [`--disable-extensions-except=${extensao}`, `--load-extension=${extensao}`],
 });
 
@@ -75,8 +76,20 @@ try {
     '1 2 3 4 5 61',
     'linha sem números',
   ].join('\n');
-  await painel.fill('#texto', texto);
-  await painel.waitForTimeout(300);
+  // Cola de verdade (Ctrl+V), para o painel formatar o texto.
+  const colar = async (t) => {
+    await painel.bringToFront();
+    await painel.evaluate((t) => navigator.clipboard.writeText(t), t);
+    await painel.focus('#texto');
+    await painel.keyboard.press('ControlOrMeta+A');
+    await painel.keyboard.press('ControlOrMeta+V');
+    await painel.waitForTimeout(300);
+  };
+  await colar(texto);
+  const formatado = await painel.inputValue('#texto');
+  console.log('texto depois de colar:\n  ' + formatado.split('\n').join('\n  '));
+  conferir(formatado === '07 19 34 41 52 58\n03 11 26 38 45 49 60\n07 19 34 41 52 58\n01 02 03 04 05 61',
+    'texto colado formatado (ordem, dois dígitos, sem a linha de texto)');
   const previa = await painel.$$eval('#previa li', (lis) => lis.map((li) => li.innerText.replace(/\s+/g, ' ').trim()));
   console.log('prévia:\n  ' + previa.join('\n  '));
   conferir(previa.length === 4, 'prévia com 4 jogos');
@@ -98,6 +111,31 @@ try {
   conferir(carrinho.length === 2, 'painel lista 2 apostas');
   conferir(carrinho.some((c) => /03 11 26 38 45 49 60/.test(c) && /R\$\s?42,00/.test(c)), 'aposta de 7 dezenas por R$ 42,00');
   conferir(/R\$\s?48,00/.test(await painel.textContent('#total')), 'total R$ 48,00');
+
+  // Cada loteria tem o seu texto; a +Milionária não é suportada.
+  const irPara = async (rota, esperar) => {
+    await site.goto(`https://www.loteriasonline.caixa.gov.br/silce-web/#/${rota}`);
+    await painel.waitForFunction(esperar, null, { timeout: 30000 });
+  };
+  const textoVirada = await painel.inputValue('#texto');
+  await irPara('quina', () => /Quina/.test(document.getElementById('loteriaAtual').textContent));
+  conferir((await painel.inputValue('#texto')) === '', 'Quina começa com o texto vazio');
+  conferir(/Mega da Virada · 4 jogos/.test(await painel.textContent('#outrosRascunhos')), 'atalho para o texto da Mega da Virada');
+  conferir((await painel.getAttribute('header', 'data-loteria')) === 'quina', 'cabeçalho com a cor da Quina');
+  await colar('5 10 15 20 25');
+  conferir((await painel.inputValue('#texto')) === '05 10 15 20 25', 'texto da Quina formatado');
+  await irPara('mais-milionaria', () => !document.getElementById('avisoLoteria').hidden);
+  const aviso = await painel.textContent('#avisoLoteria');
+  console.log('aviso:', aviso);
+  conferir(/não é suportada/.test(aviso), 'aviso de loteria não suportada');
+  conferir(await painel.isDisabled('#texto'), 'caixa de texto desligada na +Milionária');
+  conferir(/Quina · 1 jogo/.test(await painel.textContent('#outrosRascunhos')), 'atalho para o texto da Quina');
+  await painel.click('#outrosRascunhos button:has-text("Mega da Virada")');
+  await painel.waitForFunction(() => /Mega da Virada/.test(document.getElementById('loteriaAtual').textContent), null, { timeout: 30000 });
+  await site.waitForSelector('ul.escolhe-numero a#n01', { timeout: 60000 });
+  conferir((await painel.inputValue('#texto')) === textoVirada, 'atalho volta à Mega da Virada com o texto dela');
+  conferir(site.url().endsWith('#/mega-sena/especial'), 'o site foi para o volante da Mega da Virada');
+  await painel.waitForFunction(() => document.querySelectorAll('#carrinho li:not(.vazio)').length === 2, null, { timeout: 20000 });
 
   // Agora o texto colado repete jogos do carrinho: nada a incluir, e "tirar" oferece 2.
   await painel.fill('#texto', texto);

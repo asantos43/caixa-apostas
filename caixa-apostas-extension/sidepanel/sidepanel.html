@@ -13,8 +13,10 @@
   </header>
 
   <section>
-    <h2>Colar jogos</h2>
-    <p class="dica">Um jogo por linha. As dezenas podem vir separadas por espaço, vírgula, ponto ou traço.</p>
+    <h2>Colar jogos <span id="loteriaAtual" class="loteria-atual"></span></h2>
+    <p id="avisoLoteria" class="alerta" hidden></p>
+    <p class="dica">Um jogo por linha. As dezenas podem vir separadas por espaço, vírgula, ponto ou traço. Cada loteria tem o seu texto.</p>
+    <div id="outrosRascunhos" class="rascunhos" hidden></div>
     <textarea id="texto" rows="7" spellcheck="false" placeholder="07 19 34 41 52 58&#10;03, 26, 38, 45, 49, 60"></textarea>
     <ul id="previa" class="previa"></ul>
     <p id="resumo" class="resumo"></p>

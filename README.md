@@ -34,8 +34,14 @@ conectar sozinho).
    1; 5; 9; 22; 33; 47
    ```
 
-   A prévia aponta dezena repetida, número fora do volante, quantidade errada, linha repetida e
-   jogo que já está no carrinho. Na Lotomania, `100` vira `00`.
+   Ao colar, o texto é arrumado: um jogo por linha, dezenas em ordem crescente com dois dígitos
+   (`07 19 34 41 52 58`), e linhas sem números saem. Na Lotomania, `100` vira `00`. A prévia
+   aponta dezena repetida, número fora do volante, quantidade errada, linha repetida e jogo que
+   já está no carrinho.
+
+   **Cada loteria tem o seu texto.** Ao trocar de loteria no site, o painel mostra o texto dela,
+   e o das outras fica guardado. Botões "Jogos colados em: Quina · 3 jogos" levam o site de
+   volta ao volante de uma loteria que tem jogos esperando.
 3. **Colocar N no carrinho** inclui os jogos válidos um a um. A barra mostra o andamento e
    **Parar** interrompe depois do jogo atual.
 4. Para tirar jogos, cole-os e use **Tirar estes do carrinho**, ou marque-os na lista do
@@ -43,6 +49,10 @@ conectar sozinho).
 
 ## Limitações
 
+- Loterias suportadas: Mega-Sena, Mega da Virada, Quina, Lotofácil, Dupla Sena, Lotomania,
+  Timemania e Dia de Sorte. Na **+Milionária**, **Super Sete**, **Loteca** e nos combos o painel
+  avisa que não dá e desliga a caixa de texto: os volantes delas são diferentes (trevos, colunas,
+  jogos de futebol).
 - Foi testada **sem login**, quando o carrinho fica no navegador. Com login o site guarda o
   carrinho no servidor. A extensão chama as mesmas funções do site, mas esse caso ainda não foi
   conferido.

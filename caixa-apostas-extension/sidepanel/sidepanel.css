@@ -13,7 +13,20 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--fundo); }
-header { background: var(--azul); color: #fff; padding: 12px 14px; }
+/* Cores das dezenas marcadas no volante de cada loteria, como o site usa. */
+[data-loteria="mega-sena"] { --cor-loteria: #00a651; }
+[data-loteria="quina"] { --cor-loteria: #2e3192; }
+[data-loteria="lotofacil"] { --cor-loteria: #91278f; }
+[data-loteria="dupla-sena"] { --cor-loteria: #a62b43; }
+[data-loteria="lotomania"] { --cor-loteria: #e67200; }
+[data-loteria="timemania"] { --cor-loteria: #fff200; --texto-loteria: #03703a; }
+[data-loteria="dia-de-sorte"] { --cor-loteria: #e3c021; --texto-loteria: #3d3200; }
+header {
+  background: var(--cor-loteria, var(--azul)); color: var(--texto-loteria, #fff);
+  padding: 12px 14px; transition: background-color .3s, color .3s;
+}
+header[data-loteria="timemania"] .status.erro,
+header[data-loteria="dia-de-sorte"] .status.erro { color: #8b0000; }
 h1 { margin: 0; font-size: 16px; }
 h2 { margin: 0 0 6px; font-size: 14px; }
 .status { margin: 4px 0 0; font-size: 12px; opacity: .92; }
@@ -35,7 +48,7 @@ button {
 button.primario { background: var(--laranja); border-color: var(--laranja); color: #fff; font-weight: 600; }
 button.secundario { border-color: var(--borda); color: var(--suave); }
 button.link { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline; }
-header button.link { color: #fff; margin-top: 6px; }
+header button.link { color: inherit; margin-top: 6px; }
 button:disabled { opacity: .45; cursor: default; }
 .opcao { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--suave); margin-top: 6px; }
 .botoes .opcao { margin: 0 6px 0 0; }
@@ -75,3 +88,16 @@ ul { list-style: none; margin: 0; padding: 0; }
 .carrinho .info { font-size: 11px; color: var(--suave); margin-top: 2px; }
 .carrinho .vazio { color: var(--suave); font-size: 12px; }
 .total { margin: 8px 0 0; font-weight: 600; text-align: right; }
+
+.loteria-atual { font-weight: 400; color: var(--suave); }
+.alerta {
+  margin: 0 0 8px; padding: 8px 10px; border-radius: 6px; font-size: 12px;
+  background: #fff4e0; border: 1px solid #f3c37a; color: #6b4300;
+}
+.alerta.grave { background: #fdecea; border-color: #f2a8a3; color: #8a1c13; }
+.rascunhos { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; font-size: 12px; color: var(--suave); }
+.rascunhos button {
+  border: 0; border-radius: 12px; padding: 3px 10px; font-size: 12px; cursor: pointer;
+  background: var(--cor-loteria, var(--azul)); color: var(--texto-loteria, #fff);
+}
+textarea:disabled { background: var(--fundo); color: var(--suave); }
