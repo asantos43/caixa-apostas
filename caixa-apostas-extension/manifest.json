@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Apostas CAIXA — colar e gerenciar jogos",
+  "version": "0.1.0",
+  "description": "Painel lateral para colar jogos, colocá-los no carrinho do Loterias Online da CAIXA e remover apostas do carrinho.",
+  "minimum_chrome_version": "116",
+  "permissions": ["sidePanel", "scripting", "storage"],
+  "host_permissions": ["https://www.loteriasonline.caixa.gov.br/*"],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Abrir o painel de apostas" },
+  "side_panel": { "default_path": "sidepanel/sidepanel.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.loteriasonline.caixa.gov.br/silce-web/*"],
+      "js": ["content/bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.loteriasonline.caixa.gov.br/silce-web/*"],
+      "js": ["content/pagina.js"],
+      "run_at": "document_idle",
+      "world": "MAIN"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

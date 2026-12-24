@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Apostas CAIXA</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header>
+    <h1>Apostas CAIXA</h1>
+    <p id="status" class="status">Procurando a página do Loterias Online…</p>
+    <button id="abrirSite" class="link" hidden>Abrir o Loterias Online</button>
+  </header>
+
+  <section>
+    <h2>Colar jogos</h2>
+    <p class="dica">Um jogo por linha. As dezenas podem vir separadas por espaço, vírgula, ponto ou traço.</p>
+    <textarea id="texto" rows="7" spellcheck="false" placeholder="07 19 34 41 52 58&#10;03, 26, 38, 45, 49, 60"></textarea>
+    <ul id="previa" class="previa"></ul>
+    <p id="resumo" class="resumo"></p>
+    <label class="opcao"><input type="checkbox" id="incluirRepetidos"> Incluir também jogos repetidos ou já no carrinho</label>
+    <div class="botoes">
+      <button id="incluir" class="primario" disabled>Colocar no carrinho</button>
+      <button id="removerColados" disabled>Tirar estes do carrinho</button>
+      <button id="limparTexto" class="secundario">Limpar</button>
+    </div>
+    <div id="progresso" class="progresso" hidden>
+      <div class="barra"><div id="barra"></div></div>
+      <p id="progressoTexto"></p>
+      <button id="parar" class="secundario">Parar</button>
+    </div>
+    <ul id="registro" class="registro"></ul>
+  </section>
+
+  <section>
+    <div class="titulo-secao">
+      <h2>Carrinho <span id="qtdCarrinho" class="contador">0</span></h2>
+      <button id="atualizar" class="link" title="Ler o carrinho de novo">Atualizar</button>
+    </div>
+    <p id="origemLista" class="dica" hidden></p>
+    <div class="botoes pequeno">
+      <label class="opcao"><input type="checkbox" id="selecionarTodos"> Todos</label>
+      <button id="removerSelecionados" disabled>Remover selecionados</button>
+      <button id="copiar" class="secundario" disabled>Copiar jogos</button>
+    </div>
+    <ul id="carrinho" class="carrinho"></ul>
+    <p id="total" class="total"></p>
+    <p class="nota">A extensão só monta e limpa o carrinho. O pagamento é sempre feito por você, no site.</p>
+  </section>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>

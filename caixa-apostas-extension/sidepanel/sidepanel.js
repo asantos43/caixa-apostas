@@ -1,0 +1,367 @@
+import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo, formatarDezena } from '../lib/jogos.js';
+
+const SITE = 'https://www.loteriasonline.caixa.gov.br/silce-web/';
+const PADRAO_SITE = 'https://www.loteriasonline.caixa.gov.br/silce-web/*';
+const INTERVALO_LEITURA_MS = 4000;
+
+const $ = (id) => document.getElementById(id);
+const el = {
+  status: $('status'), abrirSite: $('abrirSite'),
+  texto: $('texto'), previa: $('previa'), resumo: $('resumo'), incluirRepetidos: $('incluirRepetidos'),
+  incluir: $('incluir'), removerColados: $('removerColados'), limparTexto: $('limparTexto'),
+  progresso: $('progresso'), barra: $('barra'), progressoTexto: $('progressoTexto'), parar: $('parar'),
+  registro: $('registro'),
+  qtdCarrinho: $('qtdCarrinho'), atualizar: $('atualizar'), origemLista: $('origemLista'),
+  selecionarTodos: $('selecionarTodos'), removerSelecionados: $('removerSelecionados'), copiar: $('copiar'),
+  carrinho: $('carrinho'), total: $('total'),
+};
+
+let abaId = null;
+let estado = null;        // última resposta do comando "estado" da página
+let jogos = [];           // prévia do texto colado
+let ocupado = false;      // incluindo ou removendo
+let pararPedido = false;
+const selecionadas = new Set();
+
+const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+// ------------------------------------------------------------------ comunicação
+
+async function encontrarAba() {
+  const [ativa] = await chrome.tabs.query({ active: true, lastFocusedWindow: true, url: PADRAO_SITE });
+  if (ativa) return ativa.id;
+  const todas = await chrome.tabs.query({ url: PADRAO_SITE });
+  todas.sort((a, b) => (b.lastAccessed || 0) - (a.lastAccessed || 0));
+  return todas[0] ? todas[0].id : null;
+}
+
+async function injetarScripts(tabId) {
+  await chrome.scripting.executeScript({ target: { tabId }, files: ['content/bridge.js'] });
+  await chrome.scripting.executeScript({ target: { tabId }, files: ['content/pagina.js'], world: 'MAIN' });
+}
+
+async function enviar(comando, dados, limiteMs) {
+  if (abaId === null) abaId = await encontrarAba();
+  if (abaId === null) return { ok: false, semAba: true, erro: 'Abra o Loterias Online da CAIXA numa aba.' };
+  const msg = { alvo: 'caixa-apostas', comando, dados, limiteMs };
+  try {
+    return await chrome.tabs.sendMessage(abaId, msg);
+  } catch {
+    // A aba foi aberta antes da extensão ser instalada (sem content scripts) ou fechada.
+    try {
+      await injetarScripts(abaId);
+      return await chrome.tabs.sendMessage(abaId, msg);
+    } catch {
+      abaId = null;
+      return { ok: false, semAba: true, erro: 'Não consegui falar com a página da CAIXA. Recarregue a aba do site.' };
+    }
+  }
+}
+
+// ------------------------------------------------------------------ estado
+
+async function lerEstado() {
+  const novaAba = await encontrarAba();
+  if (novaAba !== abaId) abaId = novaAba;
+  const r = await enviar('estado');
+  if (!r || !r.ok) {
+    estado = null;
+    mostrarStatus(r && r.erro ? r.erro : 'Página da CAIXA indisponível.', true);
+    el.abrirSite.hidden = !(r && r.semAba);
+  } else {
+    estado = r;
+    el.abrirSite.hidden = true;
+    mostrarStatus(descreverEstado(r), false);
+  }
+  desenharCarrinho();
+  atualizarPrevia();
+}
+
+function descreverEstado(r) {
+  const partes = [];
+  if (r.volante) {
+    partes.push(r.jogo || r.volante.classe);
+    if (r.volante.concurso) partes.push(`concurso ${r.volante.concurso}`);
+    partes.push(r.volante.min === r.volante.max ? `${r.volante.min} dezenas` : `${r.volante.min} a ${r.volante.max} dezenas`);
+  } else {
+    partes.push('Abra o volante de uma loteria no site para colar jogos');
+  }
+  partes.push(r.logado ? 'logado' : 'sem login');
+  return partes.join(' · ');
+}
+
+function mostrarStatus(texto, erro) {
+  el.status.textContent = texto;
+  el.status.classList.toggle('erro', !!erro);
+}
+
+function regrasDoVolante() {
+  return estado && estado.volante
+    ? { min: estado.volante.min, max: estado.volante.max, dezenas: estado.volante.dezenas }
+    : null;
+}
+
+// Apostas do carrinho da mesma loteria do volante aberto (ou todas, sem volante).
+function apostasDoJogoAtual() {
+  if (!estado) return [];
+  const classe = estado.volante && estado.volante.classe;
+  return estado.apostas.filter((a) => !classe || !a.classe || a.classe === classe);
+}
+
+// ------------------------------------------------------------------ prévia
+
+function atualizarPrevia() {
+  const regras = regrasDoVolante();
+  const noCarrinho = apostasDoJogoAtual().map((a) => chaveJogo(a.numeros));
+  jogos = interpretarJogos(el.texto.value, regras, noCarrinho);
+
+  el.previa.replaceChildren(...jogos.map((j) => {
+    const li = document.createElement('li');
+    if (j.erros.length) li.className = 'invalido';
+    const num = document.createElement('span');
+    num.className = 'linha-num';
+    num.textContent = `${j.linha}.`;
+    li.append(num, dezenas(j.numeros));
+    for (const m of j.erros) li.append(mensagem(m, 'erro'));
+    for (const m of j.avisos) li.append(mensagem(m, 'aviso'));
+    return li;
+  }));
+
+  const validos = jogos.filter((j) => !j.erros.length).length;
+  const aIncluir = jogosParaIncluir(jogos, { incluirRepetidos: el.incluirRepetidos.checked });
+  const comErro = jogos.length - validos;
+  el.resumo.textContent = jogos.length
+    ? `${jogos.length} jogo(s) colado(s): ${aIncluir.length} para incluir` + (comErro ? `, ${comErro} com erro` : '')
+    : '';
+  el.incluir.textContent = aIncluir.length ? `Colocar ${aIncluir.length} no carrinho` : 'Colocar no carrinho';
+  el.incluir.disabled = ocupado || !regras || !aIncluir.length;
+  el.removerColados.disabled = ocupado || !estado || !paraRemoverColados().length;
+}
+
+function dezenas(numeros) {
+  const box = document.createElement('span');
+  box.className = 'dezenas';
+  for (const n of numeros) {
+    const d = document.createElement('span');
+    d.className = 'dezena';
+    d.textContent = formatarDezena(n);
+    box.append(d);
+  }
+  return box;
+}
+
+function mensagem(texto, tipo) {
+  const p = document.createElement('span');
+  p.className = `msg ${tipo}`;
+  p.textContent = texto;
+  return p;
+}
+
+// ------------------------------------------------------------------ carrinho
+
+function desenharCarrinho() {
+  const apostas = estado ? estado.apostas : [];
+  const chaves = new Set(apostas.map((a) => a.chave));
+  for (const c of [...selecionadas]) if (!chaves.has(c)) selecionadas.delete(c);
+
+  el.qtdCarrinho.textContent = estado && estado.quantidadeNoCarrinho !== null ? estado.quantidadeNoCarrinho : apostas.length;
+  el.origemLista.hidden = !(estado && estado.origemDaLista === 'armazenamento');
+  el.origemLista.textContent = 'Lista lida da memória do navegador. Para remover, abra o volante ou a tela do carrinho no site.';
+
+  if (!apostas.length) {
+    const li = document.createElement('li');
+    li.className = 'vazio';
+    li.textContent = estado ? 'Nenhuma aposta no carrinho.' : '—';
+    el.carrinho.replaceChildren(li);
+  } else {
+    el.carrinho.replaceChildren(...apostas.map((a) => {
+      const li = document.createElement('li');
+      const label = document.createElement('label');
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = selecionadas.has(a.chave);
+      cb.disabled = ocupado;
+      cb.addEventListener('change', () => {
+        if (cb.checked) selecionadas.add(a.chave); else selecionadas.delete(a.chave);
+        atualizarBotoesCarrinho();
+      });
+      const corpo = document.createElement('div');
+      const info = document.createElement('div');
+      info.className = 'info';
+      const partes = [a.jogo];
+      if (a.concurso) partes.push(`concurso ${a.concurso}`);
+      partes.push(`${a.numeros.length} dezenas`);
+      if (a.teimosinhas) partes.push(`teimosinha ${a.teimosinhas}`);
+      if (a.valor !== null) partes.push(moeda.format(a.valor));
+      info.textContent = partes.join(' · ');
+      corpo.append(dezenas(a.numeros), info);
+      label.append(cb, corpo);
+      li.append(label);
+      return li;
+    }));
+  }
+
+  const soma = apostas.reduce((t, a) => t + (a.valor || 0), 0);
+  el.total.textContent = apostas.length ? `Total: ${moeda.format(soma)}` : '';
+  atualizarBotoesCarrinho();
+}
+
+function atualizarBotoesCarrinho() {
+  const apostas = estado ? estado.apostas : [];
+  el.selecionarTodos.checked = apostas.length > 0 && selecionadas.size === apostas.length;
+  el.selecionarTodos.disabled = ocupado || !apostas.length;
+  el.removerSelecionados.textContent = selecionadas.size ? `Remover ${selecionadas.size} selecionada(s)` : 'Remover selecionados';
+  el.removerSelecionados.disabled = ocupado || !selecionadas.size || !estado || estado.origemDaLista !== 'site';
+  el.copiar.disabled = !apostas.length;
+}
+
+// Apostas do carrinho que batem com os jogos colados (uma aposta por linha colada).
+function paraRemoverColados() {
+  if (!estado || estado.origemDaLista !== 'site') return [];
+  const disponiveis = [...apostasDoJogoAtual()];
+  const escolhidas = [];
+  for (const j of jogos) {
+    const i = disponiveis.findIndex((a) => chaveJogo(a.numeros) === j.chave);
+    if (i >= 0) escolhidas.push(disponiveis.splice(i, 1)[0]);
+  }
+  return escolhidas;
+}
+
+// ------------------------------------------------------------------ operações
+
+function iniciarOperacao(total, titulo) {
+  ocupado = true;
+  pararPedido = false;
+  el.registro.replaceChildren();
+  el.progresso.hidden = false;
+  el.parar.disabled = false;
+  progresso(0, total, titulo);
+  atualizarPrevia();
+  desenharCarrinho();
+}
+
+function progresso(feitos, total, texto) {
+  el.barra.style.width = total ? `${Math.round((feitos / total) * 100)}%` : '0';
+  el.progressoTexto.textContent = texto;
+}
+
+function registrar(ok, texto) {
+  const li = document.createElement('li');
+  li.className = ok ? 'ok' : 'falha';
+  li.textContent = (ok ? '✓ ' : '✗ ') + texto;
+  el.registro.append(li);
+  li.scrollIntoView({ block: 'nearest' });
+}
+
+async function encerrarOperacao(resumo) {
+  ocupado = false;
+  el.parar.disabled = true;
+  el.progressoTexto.textContent = resumo;
+  await lerEstado();
+}
+
+async function incluirJogos() {
+  const lista = jogosParaIncluir(jogos, { incluirRepetidos: el.incluirRepetidos.checked });
+  if (!lista.length) return;
+  iniciarOperacao(lista.length, `Incluindo 0 de ${lista.length}…`);
+  let ok = 0;
+  let falhas = 0;
+  for (let i = 0; i < lista.length; i++) {
+    if (pararPedido) break;
+    const j = lista[i];
+    progresso(i, lista.length, `Incluindo ${i + 1} de ${lista.length}…`);
+    const r = await enviar('incluir', { numeros: j.numeros }, 45000);
+    const desc = `linha ${j.linha}: ${j.numeros.map(formatarDezena).join(' ')}`;
+    if (r && r.ok) {
+      ok++;
+      registrar(true, desc + (r.aviso ? ` (${r.aviso})` : ''));
+    } else {
+      falhas++;
+      registrar(false, `${desc}: ${(r && r.erro) || 'falhou'}`);
+      if (r && r.semAba) break;
+    }
+    progresso(i + 1, lista.length, `Incluindo ${i + 1} de ${lista.length}…`);
+  }
+  const parou = pararPedido ? ' Interrompido por você.' : '';
+  await encerrarOperacao(`${ok} incluído(s)` + (falhas ? `, ${falhas} com falha` : '') + '.' + parou);
+}
+
+async function removerApostas(apostas) {
+  if (!apostas.length) return;
+  iniciarOperacao(apostas.length, `Removendo 0 de ${apostas.length}…`);
+  let ok = 0;
+  let falhas = 0;
+  for (let i = 0; i < apostas.length; i++) {
+    if (pararPedido) break;
+    const a = apostas[i];
+    progresso(i, apostas.length, `Removendo ${i + 1} de ${apostas.length}…`);
+    const r = await enviar('remover', { chave: a.chave }, 45000);
+    const desc = `${a.jogo}: ${a.numeros.map(formatarDezena).join(' ')}`;
+    if (r && r.ok) {
+      ok++;
+      selecionadas.delete(a.chave);
+      registrar(true, desc);
+    } else {
+      falhas++;
+      registrar(false, `${desc}: ${(r && r.erro) || 'falhou'}`);
+      if (r && r.semAba) break;
+    }
+    progresso(i + 1, apostas.length, `Removendo ${i + 1} de ${apostas.length}…`);
+  }
+  const parou = pararPedido ? ' Interrompido por você.' : '';
+  await encerrarOperacao(`${ok} removida(s)` + (falhas ? `, ${falhas} com falha` : '') + '.' + parou);
+}
+
+// ------------------------------------------------------------------ eventos
+
+el.texto.addEventListener('input', () => {
+  atualizarPrevia();
+  chrome.storage.local.set({ rascunho: el.texto.value });
+});
+el.incluirRepetidos.addEventListener('change', atualizarPrevia);
+el.limparTexto.addEventListener('click', () => {
+  el.texto.value = '';
+  chrome.storage.local.set({ rascunho: '' });
+  atualizarPrevia();
+  el.texto.focus();
+});
+el.incluir.addEventListener('click', incluirJogos);
+el.removerColados.addEventListener('click', () => removerApostas(paraRemoverColados()));
+el.parar.addEventListener('click', () => {
+  pararPedido = true;
+  el.parar.disabled = true;
+  el.progressoTexto.textContent = 'Parando depois do jogo atual…';
+});
+el.atualizar.addEventListener('click', () => { if (!ocupado) lerEstado(); });
+el.selecionarTodos.addEventListener('change', () => {
+  selecionadas.clear();
+  if (el.selecionarTodos.checked && estado) for (const a of estado.apostas) selecionadas.add(a.chave);
+  desenharCarrinho();
+});
+el.removerSelecionados.addEventListener('click', () => {
+  const apostas = (estado ? estado.apostas : []).filter((a) => selecionadas.has(a.chave));
+  removerApostas(apostas);
+});
+el.copiar.addEventListener('click', async () => {
+  const apostas = estado ? estado.apostas : [];
+  const escolhidas = selecionadas.size ? apostas.filter((a) => selecionadas.has(a.chave)) : apostas;
+  await navigator.clipboard.writeText(jogosComoTexto(escolhidas.map((a) => a.numeros)));
+  const antes = el.copiar.textContent;
+  el.copiar.textContent = `${escolhidas.length} copiado(s)`;
+  setTimeout(() => { el.copiar.textContent = antes; }, 1500);
+});
+el.abrirSite.addEventListener('click', async () => {
+  const aba = await chrome.tabs.create({ url: SITE + '#/home' });
+  abaId = aba.id;
+});
+
+chrome.tabs.onActivated.addListener(() => { if (!ocupado) lerEstado(); });
+chrome.tabs.onUpdated.addListener((id, info) => {
+  if (!ocupado && (info.status === 'complete' || info.url) && (id === abaId || abaId === null)) lerEstado();
+});
+setInterval(() => { if (!ocupado && document.visibilityState === 'visible') lerEstado(); }, INTERVALO_LEITURA_MS);
+
+chrome.storage.local.get('rascunho').then(({ rascunho }) => {
+  if (rascunho && !el.texto.value) el.texto.value = rascunho;
+  lerEstado();
+});
