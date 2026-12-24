@@ -33,8 +33,9 @@ Timemania e Dia de Sorte.**
 
 A extensão ainda não está na Chrome Web Store. Para instalar pelo código:
 
-1. Baixe este repositório (**Code → Download ZIP**, depois descompacte) ou clone com
-   `git clone https://github.com/asantos43/caixa-apostas.git`.
+1. Baixe o `caixa-apostas-<versão>.zip` da
+   [última versão](https://github.com/asantos43/caixa-apostas/releases/latest) e descompacte.
+   (Ou clone o repositório: `git clone https://github.com/asantos43/caixa-apostas.git`.)
 2. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor** (canto superior direito).
 3. Clique em **Carregar sem compactação** e escolha a pasta `caixa-apostas-extension`.
 4. Fixe o ícone da extensão na barra. Um clique nele abre o painel.

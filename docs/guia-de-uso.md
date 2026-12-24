@@ -14,8 +14,9 @@ real, sem login.
 
 ## Instalação
 
-1. Baixe o código: em [github.com/asantos43/caixa-apostas](https://github.com/asantos43/caixa-apostas),
-   clique em **Code → Download ZIP** e descompacte. Se preferir o git:
+1. Baixe o `caixa-apostas-<versão>.zip` da
+   [última versão](https://github.com/asantos43/caixa-apostas/releases/latest) e descompacte. Ele
+   traz só a pasta da extensão. Se preferir o código completo, pelo git:
 
    ```sh
    git clone https://github.com/asantos43/caixa-apostas.git
@@ -24,13 +25,13 @@ real, sem login.
 2. No Chrome, abra `chrome://extensions`.
 3. Ligue o **Modo do desenvolvedor**, no canto superior direito.
 4. Clique em **Carregar sem compactação** e escolha a pasta `caixa-apostas-extension`, que fica
-   dentro do que você baixou.
+   dentro do que você baixou. Não apague essa pasta depois: o Chrome carrega a extensão dela.
 5. Clique no ícone de quebra-cabeça da barra e fixe **Apostas CAIXA**.
 
 Um clique no ícone abre o painel ao lado da página. Se a aba da CAIXA já estava aberta antes da
 instalação, recarregue-a (o painel também tenta se conectar sozinho).
 
-**Para atualizar:** baixe a versão nova por cima da antiga (ou rode `git pull`) e clique em ↻ no
+**Para atualizar:** descompacte o zip da versão nova por cima da pasta antiga (ou rode `git pull`) e clique em ↻ no
 cartão da extensão, em `chrome://extensions`.
 
 ## O painel
