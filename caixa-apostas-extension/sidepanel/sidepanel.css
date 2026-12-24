@@ -92,7 +92,11 @@ ul { list-style: none; margin: 0; padding: 0; }
 .barra { height: 6px; background: #e6eaf0; border-radius: 3px; overflow: hidden; }
 .barra > div { height: 100%; width: 0; background: var(--verde); transition: width .2s; }
 .progresso p { margin: 4px 0; font-size: 12px; }
-.registro { margin-top: 8px; max-height: 160px; overflow: auto; font-size: 12px; }
+.registro {
+  margin-top: 8px; max-height: 160px; padding: 4px 8px; font-size: 12px;
+  border: 1px solid var(--borda); border-radius: 6px;
+}
+.registro:empty { display: none; }
 .registro li { padding: 2px 0; }
 .registro .ok { color: var(--verde); }
 .registro .falha { color: var(--vermelho); }
