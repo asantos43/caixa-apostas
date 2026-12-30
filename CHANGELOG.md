@@ -1,7 +1,8 @@
 # Histórico de versões
 
-## Não publicado
+## 0.2.0 (2026-12-30)
 
+- Novo: instaladores para Linux, Mac e Windows, que também atualizam, e desinstaladores.
 - Novo: **Gerar** acrescenta ao texto jogos aleatórios da loteria aberta, com o mínimo de dezenas.
 - Corrigido: depois do pagamento, o painel continuava mostrando os jogos comprados como se ainda
   estivessem no carrinho. Agora a lista vem sempre do carrinho do site.

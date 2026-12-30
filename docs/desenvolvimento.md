@@ -62,6 +62,33 @@ O script coloca dois jogos no carrinho para as capturas e tira os dois no fim. E
 [ImageMagick](https://imagemagick.org) (comando `magick`) para montar a visão geral e a imagem das
 cores. Rode de novo quando o visual do painel mudar.
 
+## Instaladores e release
+
+Os modelos ficam em `instaladores/`, com `@VERSAO@` e `@SHA256@` no lugar dos valores. O
+`montar.sh` gera em `dist/` o zip (a partir do último commit) e os scripts prontos:
+
+```sh
+bash instaladores/montar.sh
+bash tests/instaladores.sh     # Linux e Mac, numa home temporária
+```
+
+| Arquivo | O que é |
+|---|---|
+| `instalar.sh`, `desinstalar.sh` | Linux e Mac (compatíveis com o Bash 3.2 do Mac) |
+| `instalar.bat`, `desinstalar.bat` | o que se abre no Windows; só ASCII. Baixam o `.ps1` se ele não estiver ao lado |
+| `instalar.ps1` | instala e, com `-Desinstalar`, remove (Windows PowerShell 5.1) |
+
+O workflow `testes.yml` roda os testes de unidade, monta o release e testa os instaladores no
+Linux, no Mac e no Windows.
+
+Para publicar uma versão:
+
+1. Mude `version` no `manifest.json` e o `CHANGELOG.md`, e envie ao `master`.
+2. Com o workflow verde, baixe o artefato dele, para publicar os mesmos arquivos testados:
+   `gh run download <id> -n release -D dist`.
+3. Crie o release com a tag `v<versão>` e **todos** os arquivos de `dist/`. Os scripts baixam o zip
+   por essa tag.
+
 ## Estilo do código
 
 - JavaScript puro, módulos ES, sem etapa de build e sem dependências de execução.

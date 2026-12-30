@@ -34,14 +34,26 @@ Timemania e Dia de Sorte.**
 
 ## Instalar
 
-A extensão ainda não está na Chrome Web Store. Para instalar pelo código:
+A extensão ainda não está na Chrome Web Store. O instalador baixa a última versão e a deixa na
+pasta `extensoes-chrome`, na sua pasta de usuário:
 
-1. Baixe o `caixa-apostas-<versão>.zip` da
-   [última versão](https://github.com/asantos43/caixa-apostas/releases/latest) e descompacte.
-   (Ou clone o repositório: `git clone https://github.com/asantos43/caixa-apostas.git`.)
-2. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor** (canto superior direito).
-3. Clique em **Carregar sem compactação** e escolha a pasta `caixa-apostas-extension`.
-4. Fixe o ícone da extensão na barra. Um clique nele abre o painel.
+- **Linux e Mac:** no terminal,
+
+  ```sh
+  curl -fsSL https://github.com/asantos43/caixa-apostas/releases/latest/download/instalar.sh | bash
+  ```
+
+- **Windows:** baixe o [`instalar.bat`](https://github.com/asantos43/caixa-apostas/releases/latest/download/instalar.bat)
+  e dê dois cliques nele.
+
+Depois, no Chrome (o navegador exige que esta parte seja feita por você):
+
+1. Abra `chrome://extensions` e ligue o **Modo do desenvolvedor** (canto superior direito).
+2. Clique em **Carregar sem compactação** e escolha a pasta que o instalador mostrou.
+3. Fixe o ícone da extensão na barra. Um clique nele abre o painel.
+
+Para atualizar, rode o instalador de novo e clique em ↻ no cartão da extensão. Também dá para
+[instalar sem script e desinstalar](docs/guia-de-uso.md#instalação).
 
 Funciona no Chrome 116 ou mais novo e em navegadores baseados no Chromium que tenham painel
 lateral (Edge, Brave). O passo a passo completo está no [guia de uso](docs/guia-de-uso.md#instalação).

@@ -42,6 +42,13 @@ Tudo acontece na aba da CAIXA, como se fosse você:
 
 Nenhuma dessas ações sai do navegador além das que o próprio site faria com os seus cliques.
 
+## O que os instaladores fazem
+
+Os scripts baixam a extensão do GitHub, conferem o SHA-256 e mexem só na pasta
+`extensoes-chrome/caixa-apostas-extension` do seu usuário. Não pedem administrador, não mudam a
+configuração do sistema e não enviam dados. No Windows, a liberação de scripts
+(`-ExecutionPolicy Bypass`) vale só para aquela execução.
+
 ## Código aberto
 
 Todo o código está neste repositório, sob a [MPL 2.0](../LICENSE), sem arquivos minificados nem

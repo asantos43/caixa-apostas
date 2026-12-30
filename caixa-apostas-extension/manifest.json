@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Apostas CAIXA — colar e gerenciar jogos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Painel lateral para colar jogos, colocá-los no carrinho do Loterias Online da CAIXA e remover apostas do carrinho.",
   "homepage_url": "https://github.com/asantos43/caixa-apostas",
   "minimum_chrome_version": "116",

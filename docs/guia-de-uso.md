@@ -14,25 +14,72 @@ real, sem login.
 
 ## Instalação
 
-1. Baixe o `caixa-apostas-<versão>.zip` da
-   [última versão](https://github.com/asantos43/caixa-apostas/releases/latest) e descompacte. Ele
-   traz só a pasta da extensão. Se preferir o código completo, pelo git:
+São duas partes: pôr a pasta da extensão no computador e carregá-la no Chrome.
 
-   ```sh
-   git clone https://github.com/asantos43/caixa-apostas.git
-   ```
+### 1. Baixar a extensão
 
-2. No Chrome, abra `chrome://extensions`.
-3. Ligue o **Modo do desenvolvedor**, no canto superior direito.
-4. Clique em **Carregar sem compactação** e escolha a pasta `caixa-apostas-extension`, que fica
-   dentro do que você baixou. Não apague essa pasta depois: o Chrome carrega a extensão dela.
-5. Clique no ícone de quebra-cabeça da barra e fixe **Apostas CAIXA**.
+**Linux e Mac.** No terminal:
+
+```sh
+curl -fsSL https://github.com/asantos43/caixa-apostas/releases/latest/download/instalar.sh | bash
+```
+
+**Windows.** Baixe o
+[`instalar.bat`](https://github.com/asantos43/caixa-apostas/releases/latest/download/instalar.bat)
+e dê dois cliques nele. Ele baixa e chama um script do PowerShell, com a execução de scripts
+liberada **só naquele momento**: a configuração do computador não muda e não é preciso ser
+administrador. Como o arquivo não é assinado, o Windows pode mostrar um aviso; para seguir, clique
+em **Mais informações** e em **Executar assim mesmo**. Em computadores de empresa, uma política
+pode impedir o script. Nesse caso, instale sem ele.
+
+O instalador confere o arquivo baixado (SHA-256) e cria esta pasta:
+
+| Sistema | Pasta |
+|---|---|
+| Linux e Mac | `~/extensoes-chrome/caixa-apostas-extension` |
+| Windows | `%USERPROFILE%\extensoes-chrome\caixa-apostas-extension` |
+
+**Sem script.** Baixe o `caixa-apostas-<versão>.zip` da [última versão](https://github.com/asantos43/caixa-apostas/releases/latest)
+e descompacte num lugar fixo. Ou, para o código completo:
+`git clone https://github.com/asantos43/caixa-apostas.git`.
+
+### 2. Carregar no Chrome
+
+O Chrome não deixa um script fazer esta parte.
+
+1. Abra `chrome://extensions`.
+2. Ligue o **Modo do desenvolvedor**, no canto superior direito.
+3. Clique em **Carregar sem compactação** e escolha a pasta `caixa-apostas-extension`. Não apague
+   essa pasta depois: o Chrome carrega a extensão dela.
+4. Clique no ícone de quebra-cabeça da barra e fixe **Apostas CAIXA**.
 
 Um clique no ícone abre o painel ao lado da página. Se a aba da CAIXA já estava aberta antes da
 instalação, recarregue-a (o painel também tenta se conectar sozinho).
 
-**Para atualizar:** descompacte o zip da versão nova por cima da pasta antiga (ou rode `git pull`) e clique em ↻ no
-cartão da extensão, em `chrome://extensions`.
+### Atualizar
+
+Rode o instalador de novo (ou descompacte o zip novo por cima da pasta antiga, ou rode `git pull`).
+Depois, clique em ↻ no cartão da extensão, em `chrome://extensions`, e recarregue a aba da CAIXA.
+
+**Se você instalou a 0.1.0 pelo zip:** para o Chrome, uma pasta diferente é outra extensão. Ao
+passar para a pasta do instalador, copie antes os textos que quiser guardar e remova o cartão
+antigo.
+
+### Desinstalar
+
+1. Em `chrome://extensions`, clique em **Remover** no cartão **Apostas CAIXA**. Os textos guardados
+   no painel são apagados junto. O carrinho no site não muda.
+2. Apague a pasta. No Linux e no Mac:
+
+   ```sh
+   curl -fsSL https://github.com/asantos43/caixa-apostas/releases/latest/download/desinstalar.sh | bash
+   ```
+
+   No Windows, baixe e abra o
+   [`desinstalar.bat`](https://github.com/asantos43/caixa-apostas/releases/latest/download/desinstalar.bat).
+
+O desinstalador pede confirmação e apaga só a pasta desta extensão. Se você instalou sem script,
+apague você mesmo a pasta que descompactou.
 
 ## O painel
 
