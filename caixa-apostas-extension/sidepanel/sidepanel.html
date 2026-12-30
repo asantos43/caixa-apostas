@@ -20,6 +20,11 @@
     <p id="avisoLoteria" class="alerta" hidden></p>
     <p class="dica">Um jogo por linha. As dezenas podem vir separadas por espaço, vírgula, ponto ou traço. Cada loteria tem o seu texto.</p>
     <div id="outrosRascunhos" class="rascunhos" hidden></div>
+    <div class="gerar">
+      <label for="qtdGerar">Jogos aleatórios:</label>
+      <input type="number" id="qtdGerar" min="1" max="100" value="5" disabled>
+      <button id="gerar" class="secundario" title="Acrescenta ao texto jogos sorteados, com o mínimo de dezenas da loteria" disabled>Gerar</button>
+    </div>
     <textarea id="texto" rows="7" spellcheck="false" placeholder="07 19 34 41 52 58&#10;03, 26, 38, 45, 49, 60"></textarea>
     <div id="previaCaixa" class="previa-caixa" hidden>
       <div class="previa-topo">

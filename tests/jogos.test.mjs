@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo, formatarTexto } from '../caixa-apostas-extension/lib/jogos.js';
+import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo, formatarTexto, gerarJogos } from '../caixa-apostas-extension/lib/jogos.js';
 import { rotaDaUrl, situacaoDaRota, apostaEhDaRota } from '../caixa-apostas-extension/lib/loterias.js';
 
 const faixa = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -119,4 +119,19 @@ test('apostaEhDaRota separa Mega-Sena e Mega da Virada e confere a classe', () =
   assert.ok(!apostaEhDaRota(quina, 'lotofacil'));
   assert.ok(apostaEhDaRota({ jogo: 'Dupla-Sena' }, 'dupla-sena'), 'sem classe, pelo nome');
   assert.ok(!apostaEhDaRota({ jogo: 'Lotofácil' }, 'dupla-sena'));
+});
+
+test('gerarJogos: jogos válidos, com o mínimo de dezenas e sem repetir', () => {
+  for (const regras of [MEGA, LOTOMANIA]) {
+    const gerados = gerarJogos(100, regras);
+    assert.equal(gerados.length, 100);
+    const lidos = interpretarJogos(jogosComoTexto(gerados), regras);
+    assert.ok(lidos.every((j) => !j.erros.length && !j.avisos.length && j.numeros.length === regras.min));
+  }
+});
+
+test('gerarJogos não devolve jogos já usados e para quando acabam', () => {
+  const regras = { min: 2, max: 2, dezenas: [1, 2, 3] };
+  assert.deepEqual(gerarJogos(5, regras, ['1-2', '1-3']), [[2, 3]]);
+  assert.deepEqual(gerarJogos(5, regras, ['1-2', '1-3', '2-3']), []);
 });

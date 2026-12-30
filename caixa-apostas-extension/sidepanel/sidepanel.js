@@ -2,7 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo, formatarDezena, formatarTexto } from '../lib/jogos.js';
+import { interpretarJogos, jogosParaIncluir, jogosComoTexto, chaveJogo, formatarDezena, formatarTexto, gerarJogos } from '../lib/jogos.js';
 import { LOTERIAS, rotaDaUrl, situacaoDaRota, apostaEhDaRota } from '../lib/loterias.js';
 
 const SITE = 'https://www.loteriasonline.caixa.gov.br/silce-web/';
@@ -13,6 +13,7 @@ const $ = (id) => document.getElementById(id);
 const el = {
   status: $('status'), abrirSite: $('abrirSite'),
   loteriaAtual: $('loteriaAtual'), avisoLoteria: $('avisoLoteria'), outrosRascunhos: $('outrosRascunhos'),
+  qtdGerar: $('qtdGerar'), gerar: $('gerar'),
   texto: $('texto'), previaCaixa: $('previaCaixa'), previa: $('previa'),
   filtroProblemas: $('filtroProblemas'), soProblemas: $('soProblemas'), rotuloProblemas: $('rotuloProblemas'), resumo: $('resumo'), incluirRepetidos: $('incluirRepetidos'),
   incluir: $('incluir'), removerColados: $('removerColados'), limparTexto: $('limparTexto'),
@@ -343,6 +344,7 @@ function atualizarPrevia() {
     : '';
   el.incluir.textContent = aIncluir.length ? `Colocar ${aIncluir.length} no carrinho` : 'Colocar no carrinho';
   el.incluir.disabled = ocupado || !regras || !aIncluir.length;
+  el.gerar.disabled = el.qtdGerar.disabled = ocupado || !regras;
   el.removerColados.disabled = ocupado || !estado || !paraRemoverColados().length;
 }
 
@@ -531,6 +533,21 @@ el.texto.addEventListener('input', (ev) => {
     el.texto.value = formatarTexto(el.texto.value, regrasDoVolante());
     el.texto.selectionStart = el.texto.selectionEnd = el.texto.value.length;
   }
+  guardarTexto();
+  atualizarPrevia();
+  mostrarLoteria();
+});
+// Acrescenta jogos sorteados ao texto, sem repetir os do texto nem os do carrinho.
+el.gerar.addEventListener('click', () => {
+  const regras = regrasDoVolante();
+  if (!regras) return;
+  const quantidade = Math.min(100, Math.max(1, parseInt(el.qtdGerar.value, 10) || 1));
+  el.qtdGerar.value = quantidade;
+  const usadas = [...jogos.map((j) => j.chave), ...apostasDoJogoAtual().map((a) => chaveJogo(a.numeros))];
+  const novos = jogosComoTexto(gerarJogos(quantidade, regras, usadas));
+  const atual = el.texto.value.trimEnd();
+  el.texto.value = atual ? `${atual}\n${novos}` : novos;
+  el.texto.scrollTop = el.texto.scrollHeight;
   guardarTexto();
   atualizarPrevia();
   mostrarLoteria();

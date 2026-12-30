@@ -72,11 +72,14 @@ no envio e injeta os dois scripts com `chrome.scripting.executeScript`.
 - **Volante:** `ul.escolhe-numero.<classe>`, com uma célula `a#nXX` por dezena. A classe
   (`mega-sena`, `quina`, `lotomania`…) identifica a loteria. As regras (mínimo, máximo, concurso)
   vêm do controlador do volante no AngularJS.
-- **Carrinho:** o painel percorre os escopos do AngularJS até achar o que tem a função
-  `removerAposta` e a lista `listaApostas`. Isso vale no volante (quadro "Apostas recentes") e na
-  tela do carrinho. Fora delas, a lista é lida do armazenamento do site
-  (`ngStorage-apostasIncluidas`) e só pode ser vista, não alterada. É o que `origemDaLista` indica
-  (`site` ou `armazenamento`).
+- **Carrinho:** a lista vem sempre do `$localStorage.apostasIncluidas` do AngularJS, de onde o
+  próprio site tira o contador. Se ele não estiver acessível, vale a cópia no navegador
+  (`ngStorage-apostasIncluidas`).
+- **Remover:** a página percorre os escopos do AngularJS até achar o que tem a função
+  `removerAposta` e a lista `listaApostas`. Isso existe no volante (quadro "Apostas recentes") e na
+  tela do carrinho. Fora delas, o carrinho só pode ser visto, não alterado. É o que `origemDaLista`
+  indica (`site` ou `armazenamento`). A tela de uma compra é ignorada: lá, `listaApostas` são os
+  jogos comprados, que continuam na tela depois que o carrinho esvazia.
 - **Lotomania:** o site guarda a dezena 00 como `100`. O resumo das apostas converte para 0.
 - **Mega-Sena e Mega da Virada** usam a mesma classe de volante. A rota do site
   (`mega-sena/especial`) e o nome da aposta separam as duas (`apostaEhDaRota`, em

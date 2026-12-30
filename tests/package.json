@@ -4,7 +4,7 @@
   "description": "Testes da extensão Apostas CAIXA.",
   "type": "module",
   "scripts": {
-    "unit": "node --test jogos.test.mjs",
+    "unit": "node --test jogos.test.mjs pagina.test.mjs",
     "painel": "node painel.mjs"
   },
   "devDependencies": {

@@ -81,6 +81,13 @@ opção **Só com problema** mostra apenas as linhas que precisam de atenção.
 
 O texto fica guardado no navegador. Fechar o painel ou o Chrome não apaga nada.
 
+## Gerar jogos aleatórios
+
+Com o volante aberto, escolha a quantidade (de 1 a 100) em **Jogos aleatórios** e clique em
+**Gerar**. Os jogos entram no fim do texto, com o mínimo de dezenas da loteria (a aposta mais
+barata) e sem repetir os que já estão no texto ou no carrinho. Eles só vão para o carrinho quando
+você clica em **Colocar N no carrinho**.
+
 ## Colocar no carrinho
 
 O botão **Colocar N no carrinho** diz quantos jogos serão incluídos. Ao clicar, o painel faz no

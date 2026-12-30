@@ -125,3 +125,29 @@ export function jogosParaIncluir(jogos, { incluirRepetidos = false } = {}) {
 export function jogosComoTexto(listaDeNumeros) {
   return listaDeNumeros.map((nums) => [...nums].sort((a, b) => a - b).map(formatarDezena).join(' ')).join('\n');
 }
+
+/**
+ * Sorteia jogos diferentes entre si, com a quantidade mínima de dezenas do volante
+ * (a aposta mais barata). Pode devolver menos que o pedido se não houver tantos.
+ *
+ * @param {number} quantidade
+ * @param {Regras} regras
+ * @param {Iterable<string>} [chavesUsadas]  jogos que não devem sair de novo.
+ * @returns {number[][]}
+ */
+export function gerarJogos(quantidade, regras, chavesUsadas = []) {
+  const usadas = new Set(chavesUsadas);
+  const gerados = [];
+  for (let tentativas = quantidade * 20; gerados.length < quantidade && tentativas > 0; tentativas--) {
+    const urna = [...regras.dezenas];
+    const numeros = [];
+    while (numeros.length < regras.min) {
+      numeros.push(...urna.splice(Math.floor(Math.random() * urna.length), 1));
+    }
+    const chave = chaveJogo(numeros);
+    if (usadas.has(chave)) continue;
+    usadas.add(chave);
+    gerados.push(numeros.sort((a, b) => a - b));
+  }
+  return gerados;
+}

@@ -92,20 +92,25 @@
 
   // ---------------------------------------------------------------- carrinho
 
-  // O controlador que mostra as apostas (painel "Apostas recentes" no volante, ou a
-  // tela do carrinho) tem a função removerAposta e a lista de apostas no escopo.
-  function escopoDoCarrinho() {
-    if (!window.angular) return null;
-    let raiz;
+  function servicoDoSite(nome) {
     try {
-      raiz = window.angular.element(document.body).injector().get('$rootScope');
+      return window.angular.element(document.body).injector().get(nome) || null;
     } catch {
       return null;
     }
+  }
+
+  // O controlador que mostra as apostas (painel "Apostas recentes" no volante, ou a
+  // tela do carrinho) tem a função removerAposta e a lista de apostas no escopo.
+  // A tela de uma compra usa o mesmo controlador (tela === 'compra'), mas a lista dela
+  // são os jogos comprados, não o carrinho: esse escopo não serve.
+  function escopoDoCarrinho() {
+    const raiz = servicoDoSite('$rootScope');
+    if (!raiz) return null;
     let achado = null;
     (function percorrer(s, prof) {
       if (!s || achado || prof > 60) return;
-      if (Object.prototype.hasOwnProperty.call(s, 'removerAposta') && typeof s.removerAposta === 'function') {
+      if (s.tela !== 'compra' && Object.prototype.hasOwnProperty.call(s, 'removerAposta') && typeof s.removerAposta === 'function') {
         const lista = listaDoEscopo(s);
         if (lista) {
           achado = { escopo: s, lista };
@@ -124,7 +129,11 @@
     return candidatas.find(Array.isArray) || null;
   }
 
+  // O carrinho de verdade: é daqui que saem o contador do site e as listas das telas.
+  // O $localStorage do AngularJS muda na hora; o do navegador, um instante depois.
   function listaDoArmazenamento() {
+    const memoria = servicoDoSite('$localStorage');
+    if (memoria) return Array.isArray(memoria.apostasIncluidas) ? memoria.apostasIncluidas : [];
     try {
       const v = JSON.parse(localStorage.getItem('ngStorage-apostasIncluidas') || '[]');
       return Array.isArray(v) ? v : [];
@@ -134,9 +143,8 @@
   }
 
   function apostasBrutas() {
-    const e = escopoDoCarrinho();
-    if (e) return { lista: e.lista, origem: 'site' };
-    return { lista: listaDoArmazenamento(), origem: 'armazenamento' };
+    // A origem só diz se esta tela permite remover; a lista é sempre a do carrinho.
+    return { lista: listaDoArmazenamento(), origem: escopoDoCarrinho() ? 'site' : 'armazenamento' };
   }
 
   function chaveDaAposta(a) {

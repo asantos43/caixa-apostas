@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## Não publicado
+
+- Novo: **Gerar** acrescenta ao texto jogos aleatórios da loteria aberta, com o mínimo de dezenas.
+- Corrigido: depois do pagamento, o painel continuava mostrando os jogos comprados como se ainda
+  estivessem no carrinho. Agora a lista vem sempre do carrinho do site.
+- Corrigido: a opção "Só com problema (0)" aparecia mesmo sem nenhum problema.
+
 ## 0.1.0 (2026-12-23)
 
 Primeira versão pública.

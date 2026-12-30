@@ -15,6 +15,7 @@ a lista como texto.
 
 - **Cola vários jogos de uma vez.** Um jogo por linha, com qualquer separador (espaço, vírgula,
   ponto e vírgula, traço), com ou sem zero à esquerda.
+- **Gera jogos aleatórios** da loteria aberta, de 1 a 100 por vez.
 - **Arruma o texto colado:** dezenas em ordem, com dois dígitos, uma linha por jogo. Na
   Lotomania, `100` vira `00`.
 - **Confere antes de incluir.** A prévia aponta dezena repetida, número fora do volante,
