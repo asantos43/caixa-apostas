@@ -40,10 +40,10 @@ pasta `extensoes-chrome`, na sua pasta de usuário:
 - **Linux e Mac:** no terminal,
 
   ```sh
-  curl -fsSL https://github.com/asantos43/caixa-apostas/releases/latest/download/instalar.sh | bash
+  curl -fsSL https://github.com/asantos43/caixa-apostas/releases/latest/download/install.sh | bash
   ```
 
-- **Windows:** baixe o [`instalar.bat`](https://github.com/asantos43/caixa-apostas/releases/latest/download/instalar.bat)
+- **Windows:** baixe o [`install.bat`](https://github.com/asantos43/caixa-apostas/releases/latest/download/install.bat)
   e dê dois cliques nele.
 
 Depois, no Chrome (o navegador exige que esta parte seja feita por você):

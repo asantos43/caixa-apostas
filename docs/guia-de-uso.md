@@ -21,11 +21,11 @@ São duas partes: pôr a pasta da extensão no computador e carregá-la no Chrom
 **Linux e Mac.** No terminal:
 
 ```sh
-curl -fsSL https://github.com/asantos43/caixa-apostas/releases/latest/download/instalar.sh | bash
+curl -fsSL https://github.com/asantos43/caixa-apostas/releases/latest/download/install.sh | bash
 ```
 
 **Windows.** Baixe o
-[`instalar.bat`](https://github.com/asantos43/caixa-apostas/releases/latest/download/instalar.bat)
+[`install.bat`](https://github.com/asantos43/caixa-apostas/releases/latest/download/install.bat)
 e dê dois cliques nele. Ele baixa e chama um script do PowerShell, com a execução de scripts
 liberada **só naquele momento**: a configuração do computador não muda e não é preciso ser
 administrador. Como o arquivo não é assinado, o Windows pode mostrar um aviso; para seguir, clique
@@ -72,11 +72,11 @@ antigo.
 2. Apague a pasta. No Linux e no Mac:
 
    ```sh
-   curl -fsSL https://github.com/asantos43/caixa-apostas/releases/latest/download/desinstalar.sh | bash
+   curl -fsSL https://github.com/asantos43/caixa-apostas/releases/latest/download/uninstall.sh | bash
    ```
 
    No Windows, baixe e abra o
-   [`desinstalar.bat`](https://github.com/asantos43/caixa-apostas/releases/latest/download/desinstalar.bat).
+   [`uninstall.bat`](https://github.com/asantos43/caixa-apostas/releases/latest/download/uninstall.bat).
 
 O desinstalador pede confirmação e apaga só a pasta desta extensão. Se você instalou sem script,
 apague você mesmo a pasta que descompactou.

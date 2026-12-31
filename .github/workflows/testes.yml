@@ -16,7 +16,7 @@ jobs:
         run: npm run unit
         working-directory: tests
       - name: Montar os arquivos do release
-        run: bash instaladores/montar.sh
+        run: bash instaladores/build.sh
       - uses: actions/upload-artifact@v7
         with:
           name: release
@@ -38,8 +38,8 @@ jobs:
           path: dist
       - name: Linux e Mac
         if: runner.os != 'Windows'
-        run: /bin/bash tests/instaladores.sh
+        run: /bin/bash tests/installers.sh
       - name: Windows
         if: runner.os == 'Windows'
         shell: cmd
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\instaladores.ps1
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\installers.ps1

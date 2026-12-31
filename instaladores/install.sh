@@ -4,7 +4,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Instala ou atualiza a extensão Apostas CAIXA no Linux e no Mac.
-# Uso: bash instalar.sh [--sem-abrir]     (--sem-abrir: não abre o Chrome no fim)
+# Uso: bash install.sh [--sem-abrir]     (--sem-abrir: não abre o Chrome no fim)
 # Usa o zip que estiver ao lado deste arquivo ou baixa o da mesma versão no GitHub.
 set -euo pipefail
 

@@ -17,8 +17,8 @@ git archive --format=zip -o "$zip" HEAD caixa-apostas-extension LICENSE
 sha="$(sha256sum "$zip" | cut -d' ' -f1)"
 
 gravar() { sed -e "s/@VERSAO@/$versao/g" -e "s/@SHA256@/$sha/g" "instaladores/$1"; }
-for f in instalar.sh desinstalar.sh; do gravar "$f" > "dist/$f"; chmod +x "dist/$f"; done
+for f in install.sh uninstall.sh; do gravar "$f" > "dist/$f"; chmod +x "dist/$f"; done
 # No Windows: CRLF, e BOM no .ps1 para o PowerShell 5.1 ler os acentos.
-for f in instalar.bat desinstalar.bat; do gravar "$f" | sed 's/$/\r/' > "dist/$f"; done
-{ printf '\357\273\277'; gravar instalar.ps1 | sed 's/$/\r/'; } > dist/instalar.ps1
+for f in install.bat uninstall.bat; do gravar "$f" | sed 's/$/\r/' > "dist/$f"; done
+{ printf '\357\273\277'; gravar install.ps1 | sed 's/$/\r/'; } > dist/install.ps1
 (cd dist && sha256sum -- *)

@@ -3,8 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# Remove a pasta da extensão Apostas CAIXA criada pelo instalar.sh.
-# Uso: bash desinstalar.sh [--sim]     (--sim: não pergunta)
+# Remove a pasta da extensão Apostas CAIXA criada pelo install.sh.
+# Uso: bash uninstall.sh [--sim]     (--sim: não pergunta)
 set -euo pipefail
 
 BASE="$HOME/extensoes-chrome"

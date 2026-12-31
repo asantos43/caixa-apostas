@@ -3,7 +3,7 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # Instala, atualiza ou remove a extensão Apostas CAIXA no Windows.
-# É chamado pelo instalar.bat e pelo desinstalar.bat.
+# É chamado pelo install.bat e pelo uninstall.bat.
 param(
   [string]$Origem = $PSScriptRoot,   # pasta onde procurar o zip
   [switch]$Desinstalar,
