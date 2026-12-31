@@ -58,7 +58,12 @@ cd tests
 node capturas.mjs --aceitar-termos
 ```
 
-O script coloca dois jogos no carrinho para as capturas e tira os dois no fim. Ele precisa do
+Em dias de muito movimento, o site põe os visitantes numa sala de espera. O script aguarda a vez por
+até 20 minutos. Para não depender do site, use `node capturas.mjs --sem-site`: o painel é o de
+verdade, com os dados de exemplo de `site-simulado.mjs` (concursos, volantes e carrinho). Na visão
+geral, a foto do site continua a que já existe.
+
+No site real, o script coloca dois jogos no carrinho para as capturas e tira os dois no fim. Ele precisa do
 [ImageMagick](https://imagemagick.org) (comando `magick`) para montar a visão geral e a imagem das
 cores. Rode de novo quando o visual do painel mudar.
 

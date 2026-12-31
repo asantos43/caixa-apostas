@@ -135,6 +135,8 @@ Com o volante aberto, escolha a quantidade (de 1 a 100) em **Jogos aleatórios**
 barata) e sem repetir os que já estão no texto ou no carrinho. Eles só vão para o carrinho quando
 você clica em **Colocar N no carrinho**.
 
+![Painel na Quina com cinco jogos gerados pelo botão Gerar, no texto e na prévia](imagens/gerar-jogos.png)
+
 ## Colocar no carrinho
 
 O botão **Colocar N no carrinho** diz quantos jogos serão incluídos. Ao clicar, o painel faz no
